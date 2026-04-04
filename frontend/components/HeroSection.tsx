@@ -172,7 +172,8 @@ function HeroImpactDemo() {
             ))}
           </div>
 
-          {DEMO_DRIFT_ROWS.slice(0, visibleRows).map((row, i) => {
+          {DEMO_DRIFT_ROWS.map((row, i) => {
+            const isVisible = i < visibleRows;
             const color = statusColors[row.status];
             const neutralRow = i % 2 === 0 ? "rgba(255,255,255,0.015)" : "rgba(255,255,255,0.03)";
             const rowBackground =
@@ -186,10 +187,12 @@ function HeroImpactDemo() {
               <div key={row.field} style={{
                 display: "grid",
                 gridTemplateColumns: "1.2fr 1fr 1fr 1fr",
-                borderBottom: i < visibleRows - 1 ? "1px solid rgba(255,255,255,0.09)" : "none",
-                opacity: 1,
+                borderBottom: i < DEMO_DRIFT_ROWS.length - 1 ? "1px solid rgba(255,255,255,0.09)" : "none",
+                opacity: isVisible ? 1 : 0,
+                transform: isVisible ? "translateY(0)" : "translateY(6px)",
+                pointerEvents: isVisible ? "auto" : "none",
                 background: rowBackground,
-                transition: "background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease",
+                transition: "opacity 0.25s ease, transform 0.25s ease, background 0.2s ease, box-shadow 0.2s ease",
                 cursor: "default",
               }}
               onMouseEnter={(e) => {
@@ -529,8 +532,8 @@ export default function HeroSection() {
             margin: "34px auto 0",
             fontWeight: 300,
           }}>
-            Connect your OpenAPI spec and staging URL. DriftMap checks real responses,
-            flags drift, and sends actionable diffs to Slack and GitHub in minutes.
+            Run DriftMap CLI against your staging API, detect contract drift in seconds,
+            and fail pull requests with GitHub Actions before bad changes ship.
           </p>
 
           {/* CTAs */}
@@ -542,7 +545,7 @@ export default function HeroSection() {
             flexWrap: "wrap",
           }}>
             <Link href="/auth/sign-up" className="btn-gold">
-              Start for free
+              Start with CLI
               <ArrowRight size={13} strokeWidth={1.5} />
             </Link>
             <a
@@ -552,7 +555,7 @@ export default function HeroSection() {
               className="btn-outline"
             >
               <GithubIcon size={13} />
-              View on GitHub
+              CLI on GitHub
             </a>
           </div>
 
@@ -678,6 +681,34 @@ export default function HeroSection() {
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
+
+            <div style={{
+              marginTop: "8px",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderRadius: "8px",
+              background: "rgba(255,255,255,0.015)",
+              padding: "9px 12px",
+              textAlign: "left",
+            }}>
+              <div style={{
+                fontFamily: "'DM Mono', monospace",
+                fontSize: "9.5px",
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                color: "#778194",
+                marginBottom: "6px",
+              }}>
+                GitHub Action
+              </div>
+              <pre style={{
+                margin: 0,
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: "11px",
+                lineHeight: 1.6,
+                color: "#C9D0DD",
+                whiteSpace: "pre-wrap",
+              }}>{`- uses: driftmap/action@v1\n  with:\n    fail-on-drift: error`}</pre>
+            </div>
           </div>
 
           <p className="hero-fade hero-delay-4" style={{
@@ -688,37 +719,8 @@ export default function HeroSection() {
             textTransform: "uppercase",
             color: "#8F99AA",
           }}>
-            No credit card · Setup in under 5 minutes
+            Open source CLI · CI ready in under 5 minutes
           </p>
-
-          <div className="hero-fade hero-delay-4" style={{
-            marginTop: "14px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            flexWrap: "wrap",
-          }}>
-            {[
-              "GitHub Action",
-              "Slack Alerts",
-              "Diff Reports",
-            ].map((item) => (
-              <span key={item} style={{
-                padding: "4px 10px",
-                borderRadius: "999px",
-                border: "1px solid rgba(255,255,255,0.1)",
-                background: "rgba(255,255,255,0.02)",
-                color: "#9AA3B3",
-                fontFamily: "'DM Mono', monospace",
-                fontSize: "10px",
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-              }}>
-                {item}
-              </span>
-            ))}
-          </div>
 
           {/* Stats */}
           <div className="hero-fade hero-delay-5" style={{
@@ -729,9 +731,9 @@ export default function HeroSection() {
             marginTop: "40px",
             flexWrap: "wrap",
           }}>
-            <StatPill value="14" label="Endpoints scanned" />
-            <StatPill value="4" label="Issues detected" />
-            <StatPill value="14s" label="First run" />
+            <StatPill value="1" label="Command setup" />
+            <StatPill value="14s" label="First scan" />
+            <StatPill value="PR" label="Drift blocking" />
           </div>
 
           {/* Divider */}
@@ -748,33 +750,6 @@ export default function HeroSection() {
             maxWidth: "760px",
             margin: "36px auto 0",
           }}>
-            <div style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "10px",
-              flexWrap: "wrap",
-              marginBottom: "12px",
-            }}>
-              {[
-                { label: "14 endpoints scanned", color: "#9AA3B3" },
-                { label: "4 drift issues", color: "#C0504A" },
-                { label: "72 score • high risk", color: "#B8923A" },
-              ].map((item) => (
-                <span key={item.label} style={{
-                  fontFamily: "'DM Mono', monospace",
-                  fontSize: "10.5px",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  color: item.color,
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  background: "rgba(255,255,255,0.02)",
-                  borderRadius: "999px",
-                  padding: "5px 10px",
-                }}>
-                  {item.label}
-                </span>
-              ))}
-            </div>
             {/* Ambient glow */}
             <div style={{
               position: "absolute",
@@ -786,24 +761,6 @@ export default function HeroSection() {
             <div style={{ position: "relative", zIndex: 1 }}>
               <HeroImpactDemo />
             </div>
-          </div>
-
-          {/* Scroll cue */}
-          <div style={{
-            marginTop: "60px",
-            display: "flex", flexDirection: "column", alignItems: "center", gap: "8px",
-          }}>
-            <span style={{
-              fontFamily: "'DM Mono', monospace",
-              fontSize: "10px",
-              color: "#6D7688",
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-            }}>Scroll to explore</span>
-            <div style={{
-              width: "1px", height: "36px",
-              background: "linear-gradient(to bottom, rgba(201,168,76,0.35), transparent)",
-            }} />
           </div>
 
         </div>
