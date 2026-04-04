@@ -1,36 +1,381 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🗺️ DriftMap
 
-## Getting Started
+> **Your API says one thing. Your docs say another.**
+> DriftMap finds the gap — automatically.
 
-First, run the development server:
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Show HN](https://img.shields.io/badge/Show%20HN-DriftMap-FF6600)](https://news.ycombinator.com)
+[![Moat Score](https://img.shields.io/badge/Moat%20Score-94%2F100-brightgreen)]()
+[![Pricing](https://img.shields.io/badge/Pricing-%2449–%24149%2Fmo-blueviolet)]()
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 📖 Table of Contents
+
+- [The Problem](#-the-problem--api-drift)
+- [What DriftMap Does](#-what-driftmap-does)
+- [Key Features](#-key-features)
+- [Drift Report Example](#-drift-report-example)
+- [How It Works](#️-how-it-works)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+- [GitHub Actions Integration](#-github-actions-integration)
+- [Pricing](#-pricing)
+- [Roadmap](#️-roadmap)
+- [Security](#-security)
+- [Contributing](#-contributing)
+
+---
+
+## 🔥 The Problem — API Drift
+
+Every API-first company ships documentation that **lies**.
+
+Not maliciously — developers add fields in production, types change silently, nullable fields get marked as required in the spec. Nobody catches it until a customer's integration breaks at 2am and they're filing a support ticket, furious.
+
+This is called **API Drift**: the gap between what your OpenAPI spec *says* your API returns and what it *actually* returns in the real world.
+
+### The 4 Types of Drift DriftMap Catches
+
+| Drift Type | What Actually Happens |
+|---|---|
+| **Undocumented fields** | The live API returns `user.internal_id` in every response. It's nowhere in the spec. Consumers start using it. You remove it in v2. Chaos. |
+| **Type mismatches** | Spec says `price: number`. Live API returns `price: "19.99"` (a string). Every consumer's type checker silently breaks. |
+| **Nullable violations** | Spec marks `address.city` as required. Live responses return `null` for international users. SDK crashes in production. |
+| **Deprecated fields still alive** | You marked `legacy_token` as deprecated 6 months ago. It still appears in 100% of responses. Consumers depend on it. |
+
+### Why This Is a Massive Problem
+
+- 🐛 Developers waste hours debugging integration failures caused by undocumented behaviour
+- 🤖 SDKs auto-generated from OpenAPI specs **silently break** when the spec drifts from reality
+- 📉 Customer trust erodes — developers stop trusting your docs and start hitting prod to figure out what it *actually* does
+- ⚠️ In fintech / healthtech, API drift becomes a **compliance and data handling risk**
+- 🔒 You can't safely deprecate fields because you don't know who's using the undocumented ones
+
+> **The core insight**: Everyone knows their docs drift. Nobody has a tool that continuously monitors for it and tells them *before* customers feel it. That's DriftMap.
+
+---
+
+## 🚀 What DriftMap Does
+
+DriftMap is a SaaS tool that **continuously compares your live API responses against your OpenAPI specification**, detects every category of drift, scores it by severity, and alerts your team before customers feel the pain.
+
+```
+Your OpenAPI Spec ──────┐
+                        ├──▶ DriftMap Engine ──▶ Drift Report + Alerts
+Your Staging API ───────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+It connects to your staging environment (never production by default), fires real HTTP requests against your endpoints, deeply compares each response field-by-field against your spec, and generates a **drift report with a score from 0 (perfect) to 100 (extremely drifted)**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ✨ Key Features
 
-## Learn More
+| Feature | Description |
+|---|---|
+| **Spec Ingestion** | Upload your OpenAPI spec (YAML or JSON) or connect your GitHub repo. Handles all `$ref` resolution automatically. |
+| **HTTP Crawler** | Fires real requests against your staging API using your auth credentials. Captures every response field, type, and value. |
+| **Deep Diff Engine** | Compares response vs. spec: field presence, type coercion (`number` vs `"1.0"`), nullability, enum values, deprecated field detection. |
+| **Drift Scoring + Alerts** | Each endpoint gets a drift score 0–100. Slack alerts with the actual diff inline. Email digest. GitHub PR comment on deploys. |
+| **Historical Trend Graph** | Drift score over time per endpoint. Shows whether you're improving or getting worse — the reason teams never cancel. |
+| **Postman Support** | Import Postman collections for teams without an OpenAPI spec. Doubles the addressable market. |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📊 Drift Report Example
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For a `GET /api/v1/orders/{id}` endpoint:
 
-## Deploy on Vercel
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  GET /api/v1/orders/{id}          Drift Score: 72 / 100  🔴 HIGH   │
+├──────────────────────────────┬──────────────────────────────────────┤
+│  OpenAPI Spec Says           │  Live API Actually Returns           │
+├──────────────────────────────┼──────────────────────────────────────┤
+│  id: string                  │  id: string                  ✅ OK   │
+│  status: string              │  status: string              ✅ OK   │
+│  amount: number              │  amount: "19.99"         ❌ TYPE MISMATCH │
+│  (not in spec)               │  internal_ref: string  ❌ UNDOCUMENTED  │
+│  user_id: string (required)  │  user_id: null      ❌ NULLABLE VIOLATION │
+│  (not in spec)               │  _debug: object        ❌ UNDOCUMENTED  │
+└──────────────────────────────┴──────────────────────────────────────┘
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Severity Levels
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Level | Icon | Examples |
+|---|---|---|
+| **Info** | 🔵 | Undocumented optional field |
+| **Warning** | 🟡 | Nullable violation |
+| **Error** | 🔴 | Type mismatch |
+| **Critical** | 🚨 | Undocumented field containing PII |
+
+---
+
+## ⚙️ How It Works
+
+```
+Step 1: Ingest Spec
+  └─ Upload YAML/JSON or connect GitHub repo
+     Parsed into normalized internal schema map
+
+Step 2: Schema Extraction
+  └─ Every field: name, type, required/nullable, enums, deprecated markers
+
+Step 3: Crawler Fires Requests
+  └─ Real HTTP requests to your staging environment
+     Bearer token / API key stored with AES-256-GCM encryption
+
+Step 4: Response Capture
+  └─ Full response captured — all fields, including nested objects/arrays
+
+Step 5: Deep Diff
+  └─ Presence check → Type check → Nullability → Enum validation → Deprecated detection
+
+Step 6: Severity Scoring
+  └─ Info / Warning / Error / Critical per finding
+
+Step 7: Report Generation
+  └─ Dashboard: per-endpoint score, trend graph, side-by-side spec vs reality
+
+Step 8: Alerts
+  └─ Slack (diff inline) + GitHub PR comment + Email digest
+```
+
+### The False-Positive Problem — Solved
+
+Dynamic fields like timestamps (`2026-03-29T10:00:00Z`), UUIDs, and paginated cursors will always differ from spec examples. DriftMap's **ignore-pattern system** handles this:
+
+- **Pattern-based ignores** — UUID, ISO 8601, JWT, and cursor patterns are auto-detected and excluded from value-level comparison
+- **User-defined ignore list** — Mark specific fields as intentionally dynamic from the dashboard
+- **Schema-level comparison** — Primary comparison is field *presence* and *type*, not value equality
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology | Reason |
+|---|---|---|
+| Frontend | Next.js 14 (App Router) | Full-stack React, file-based routing |
+| Styling | Tailwind CSS | Rapid utility-first UI development |
+| Backend API | Node.js + Express | Fast, familiar, great ecosystem |
+| Job Queue | BullMQ | Scheduled crawl jobs with Redis backing |
+| Database | PostgreSQL | Specs, drift reports, user accounts, history |
+| Cache / Queue Broker | Redis | BullMQ backend, rate limiting, session cache |
+| OpenAPI Parsing | `swagger-parser` | Handles YAML/JSON, resolves `$ref` |
+| HTTP Crawling | `axios` | Reliable, handles all auth schemes |
+| Schema Diffing | Custom | No existing library handles nuanced drift cases |
+| Credential Vault | AES-256-GCM in Postgres | Envelope encryption with env-var master key |
+| Auth | NextAuth.js (GitHub OAuth) | Target audience all have GitHub accounts |
+| Email | Resend | Generous free tier, excellent DX |
+| Billing | Stripe Checkout + Portal | Do not build billing yourself |
+| Frontend Hosting | Vercel | Free tier handles MVP traffic |
+| Backend Hosting | Railway / Render | Postgres + Redis included, ~$7/month |
+
+---
+
+## 🏁 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- PostgreSQL 15+
+- Redis 7+
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/rushikesh/driftmap.git
+cd driftmap
+
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your database, Redis, and API credentials
+
+# Run database migrations
+npm run db:migrate
+
+# Start the development server
+npm run dev
+```
+
+### Environment Variables
+
+```env
+# Database
+DATABASE_URL=postgresql://user:password@localhost:5432/driftmap
+
+# Redis
+REDIS_URL=redis://localhost:6379
+
+# Auth (NextAuth)
+NEXTAUTH_SECRET=your-secret
+GITHUB_CLIENT_ID=your-github-oauth-app-id
+GITHUB_CLIENT_SECRET=your-github-oauth-app-secret
+
+# Encryption (for stored API keys)
+ENCRYPTION_MASTER_KEY=your-32-byte-hex-key
+
+# Stripe
+STRIPE_SECRET_KEY=sk_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+
+# Slack (optional)
+SLACK_BOT_TOKEN=xoxb-...
+
+# Email (Resend)
+RESEND_API_KEY=re_...
+```
+
+### CLI Usage
+
+```bash
+# Install the CLI globally
+npm install -g @driftmap/cli
+
+# Run a one-time drift check
+driftmap check \
+  --spec ./openapi.yaml \
+  --url https://staging.yourapi.com \
+  --auth-token $YOUR_API_KEY
+
+# Output
+# Checking 12 endpoints...
+# ✅  GET /users/{id}          Score: 0/100  (No drift detected)
+# ⚠️  POST /orders             Score: 34/100 (2 warnings)
+# ❌  GET /orders/{id}         Score: 72/100 (1 error, 2 undocumented fields)
+# 
+# Overall Drift Score: 35/100
+# Full report: https://app.driftmap.dev/reports/abc123
+```
+
+---
+
+## 🔧 GitHub Actions Integration
+
+Add DriftMap to your CI/CD pipeline to catch drift on every deploy. Once added, DriftMap becomes **infrastructure** — removing it requires deliberate team action.
+
+```yaml
+# .github/workflows/drift-check.yml
+name: API Drift Check
+
+on: [push, pull_request]
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: driftmap/action@v1
+        with:
+          spec-id: ${{ secrets.DRIFTMAP_SPEC_ID }}
+          api-key: ${{ secrets.DRIFTMAP_API_KEY }}
+          fail-on-drift: error   # fail build on Error+ severity findings
+```
+
+### What happens on a PR
+
+```
+🗺️ DriftMap — Drift Report for PR #142 "Add order status field"
+──────────────────────────────────────────────────────────────
+⚠️  1 new drift issue introduced in this PR
+
+  GET /api/v1/orders/{id}  →  NEW: amount field type changed
+  Spec:  amount: number
+  Live:  amount: "19.99"  ← TYPE MISMATCH
+
+  Was this intentional? Update your spec to match, or fix the API.
+  View full report → https://app.driftmap.dev/reports/pr-142
+```
+
+---
+
+## 💰 Pricing
+
+| Plan | Price | What You Get | For |
+|---|---|---|---|
+| **Free** | $0/mo | 1 spec, 5 endpoints, daily crawl. No Slack/CI integration. | Individuals evaluating the tool |
+| **Starter** | $49/mo | 5 specs, unlimited endpoints, hourly crawl, Slack + GitHub Actions | Small API teams, early-stage startups |
+| **Team** | $149/mo | Unlimited specs, 5 seats, SSO, Postman support, priority support | Growing API-first companies |
+| **Enterprise** | Custom | Unlimited seats, on-prem option, SLA, custom integrations | Fintech / healthtech with compliance needs |
+
+---
+
+## 🗓️ Roadmap
+
+| Week | Milestone |
+|---|---|
+| **Week 1** | OpenAPI parser + schema extractor |
+| **Week 2** | HTTP crawler + deep diff engine + ignore-pattern system |
+| **Week 3** 🚀 | CLI open-sourced + Show HN launch |
+| **Week 4** | Dashboard + drift report UI |
+| **Week 5** | Slack integration + scheduled runs |
+| **Week 6** | Auth credential vault + encryption |
+| **Week 7** | Historical drift graph + Postman support |
+| **Week 8** | Billing (Stripe) + team accounts |
+| **Week 9** 🎉 | First paying customer + design partner onboarding |
+
+**Year 2 roadmap:** GraphQL support, on-prem deployment, SOC 2 compliance, AI-powered drift root-cause analysis.
+
+---
+
+## 🔐 Security
+
+DriftMap stores API keys for your staging environments. Security is not an afterthought.
+
+- **AES-256-GCM encryption** for all stored credentials
+- **Envelope encryption** — master key stored in environment variables, never in the database
+- **Staging-only by default** — DriftMap never crawls production unless explicitly opted in
+- **Rate limiting** on all crawl jobs to prevent hammering your APIs
+- Full encryption documentation published publicly at [driftmap.dev/security](https://driftmap.dev/security)
+
+> ℹ️ DriftMap only reads your API responses. It never writes, modifies, or deletes data via your API.
+
+---
+
+## 🏆 Why DriftMap Has a 94/100 Moat Score
+
+| Moat Layer | Why It's Hard to Replicate |
+|---|---|
+| **CI/CD lock-in** | Once in GitHub Actions, it's infrastructure. Churn drops to near-zero. |
+| **Historical drift data** | Your trend data lives in DriftMap. Switching = losing your history. |
+| **Open-source CLI community** | Stars, contributors, inbound links. Competitors can copy features, not community. |
+| **Diff engine complexity** | Correct, low-false-positive diffing with type coercion + dynamic fields is genuinely hard. No OSS library solves this. |
+| **Trust in security-sensitive verticals** | Fintech / healthtech customers established in year 1 stay for years. |
+| **Postman + GitHub marketplace** | Distribution that compounds over time with no ongoing effort. |
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! DriftMap's CLI is open-source and community-driven.
+
+```bash
+# Fork the repo, then:
+git clone https://github.com/Rushikesh1911/driftmap.git
+cd driftmap
+npm install
+npm run dev
+```
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+
+---
+
+## 📄 License
+
+MIT © [Rushikesh](https://github.com/Rushikesh1911)
+
+---
+
+<div align="center">
+
+**Built by Rushikesh** — DriftMap: Stop API Drift Before It Stops You.
+
+[Website](https://driftmap.dev) · [Documentation](https://docs.driftmap.dev) · [Twitter](https://twitter.com/driftmap) · [Discord](https://discord.gg/driftmap)
+
+</div>

@@ -129,13 +129,13 @@ export default function PricingSection() {
             </h2>
           </div>
           <div style={{ textAlign: "left", justifySelf: "end", width: "100%", maxWidth: "460px" }}>
-            <p style={{ fontSize: "13px", color: "#6D7382", margin: "0 0 20px", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
+            <p style={{ fontSize: "13px", color: "#8F99AA", margin: "0 0 20px", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
               Connect everything, pay for the plan. We don't charge per endpoint — that creates friction.
             </p>
 
             {/* Toggle */}
             <div style={{ display: "inline-flex", alignItems: "center", gap: "12px" }}>
-              <span style={{ fontSize: "11px", color: yearly ? "#4A5162" : "#E8E3D8", transition: "color 0.2s", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "'DM Mono', monospace" }}>Monthly</span>
+              <span style={{ fontSize: "11px", color: yearly ? "#778194" : "#E8E3D8", transition: "color 0.2s", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "'DM Mono', monospace" }}>Monthly</span>
               <button
                 onClick={() => setYearly(!yearly)}
                 style={{
@@ -153,7 +153,7 @@ export default function PricingSection() {
                   transition: "left 0.3s cubic-bezier(0.4,0,0.2,1)",
                 }} />
               </button>
-              <span style={{ fontSize: "11px", color: yearly ? "#E8E3D8" : "#4A5162", transition: "color 0.2s", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "'DM Mono', monospace" }}>
+              <span style={{ fontSize: "11px", color: yearly ? "#E8E3D8" : "#778194", transition: "color 0.2s", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "'DM Mono', monospace" }}>
                 Yearly
                 <span style={{
                   marginLeft: "6px", fontSize: "11px", fontWeight: 700,
@@ -216,7 +216,7 @@ export default function PricingSection() {
 
               {/* Plan name */}
               <div style={{ marginBottom: "20px" }}>
-                <div style={{ fontSize: "10px", fontWeight: 400, color: "#8A8F9E", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.12em", fontFamily: "'DM Mono', monospace" }}>
+                <div style={{ fontSize: "10px", fontWeight: 400, color: "#9AA3B3", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.12em", fontFamily: "'DM Mono', monospace" }}>
                   {plan.name}
                 </div>
                 {plan.price.monthly !== null ? (
@@ -224,14 +224,14 @@ export default function PricingSection() {
                     <span style={{ fontSize: "46px", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1, color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
                       ${yearly ? plan.price.yearly : plan.price.monthly}
                     </span>
-                    <span style={{ color: "#4A5162", fontSize: "11px", fontFamily: "'DM Mono', monospace", textTransform: "uppercase", letterSpacing: "0.08em" }}>/mo</span>
+                    <span style={{ color: "#778194", fontSize: "11px", fontFamily: "'DM Mono', monospace", textTransform: "uppercase", letterSpacing: "0.08em" }}>/mo</span>
                   </div>
                 ) : (
                   <div style={{ fontSize: "46px", fontWeight: 600, letterSpacing: "-0.03em", lineHeight: 1, color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
                     Custom
                   </div>
                 )}
-                <div style={{ fontSize: "11px", color: "#5D6575", marginTop: "6px", fontFamily: "'DM Mono', monospace" }}>
+                <div style={{ fontSize: "11px", color: "#778194", marginTop: "6px", fontFamily: "'DM Mono', monospace" }}>
                   {plan.caption}
                 </div>
               </div>
@@ -248,8 +248,8 @@ export default function PricingSection() {
                 ))}
                 {plan.missing.map((f) => (
                   <div key={f} style={{ display: "flex", alignItems: "flex-start", gap: "9px", fontSize: "13.5px", opacity: 0.35 }}>
-                    <Check size={14} style={{ color: "#4A5162", marginTop: "2px", flexShrink: 0 }} />
-                    <span style={{ color: "#4A5162", fontFamily: "'DM Mono', monospace", fontSize: "12px" }}>{f}</span>
+                    <Check size={14} style={{ color: "#778194", marginTop: "2px", flexShrink: 0 }} />
+                    <span style={{ color: "#778194", fontFamily: "'DM Mono', monospace", fontSize: "12px" }}>{f}</span>
                   </div>
                 ))}
               </div>
@@ -263,7 +263,7 @@ export default function PricingSection() {
                   fontSize: "11px", borderRadius: "6px", width: "100%",
                   textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "'DM Mono', monospace",
                   background: plan.popular ? "linear-gradient(135deg, #C9A84C 0%, #9B7A2A 100%)" : "transparent",
-                  color: plan.popular ? "#0A0B0D" : "#8A8F9E",
+                  color: plan.popular ? "#0A0B0D" : "#9AA3B3",
                   border: plan.popular ? "none" : "1px solid rgba(255,255,255,0.09)",
                 }}
               >
@@ -277,7 +277,7 @@ export default function PricingSection() {
         {/* Bottom note */}
         <p style={{
           textAlign: "center", marginTop: "36px",
-          fontSize: "11px", color: "#5D6575", fontFamily: "'DM Mono', monospace",
+          fontSize: "11px", color: "#778194", fontFamily: "'DM Mono', monospace",
         }}>
           No credit card required on Free. Cancel anytime. All plans include the open-source CLI.
         </p>

@@ -80,7 +80,7 @@ function ScoreRing({ score }: { score: number }) {
         }}>{score}</span>
         <span style={{
           fontSize: "11px",
-          color: "#4A5162",
+          color: "#778194",
           marginTop: "2px",
           fontFamily: "'DM Mono', monospace",
           letterSpacing: "0.06em",
@@ -146,7 +146,7 @@ export default function DriftReportDemo() {
             See what drift
             <span style={{ color: "#D0D5DF", fontStyle: "italic", display: "block" }}>actually looks like.</span>
           </h2>
-          <p style={{ fontSize: "13px", color: "#6D7382", maxWidth: "520px", margin: "0 auto", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
+          <p style={{ fontSize: "13px", color: "#8F99AA", maxWidth: "520px", margin: "0 auto", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
             Real output for <code style={{ color: "#C9CDD6", fontFamily: "var(--font-geist-mono)" }}>GET /api/v1/orders/&#123;id&#125;</code> — field by field.
           </p>
         </div>
@@ -178,14 +178,14 @@ export default function DriftReportDemo() {
                 <span style={{
                   fontFamily: "'IBM Plex Mono', monospace",
                   fontSize: "12px",
-                  color: "#7A8494",
+                  color: "#8F99AA",
                   letterSpacing: "0.03em",
                 }}>
                   GET /api/v1/orders/&#123;id&#125;
                 </span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <span style={{ fontSize: "12px", color: "#4A5162" }}>Last run: 2 min ago</span>
+                <span style={{ fontSize: "12px", color: "#778194" }}>Last run: 2 min ago</span>
                 <span style={{
                   fontSize: "11px",
                   padding: "3px 10px",
@@ -218,7 +218,7 @@ export default function DriftReportDemo() {
                 </div>
                 <p style={{
                   fontSize: "12px",
-                  color: "#6D7382",
+                  color: "#8F99AA",
                   lineHeight: 1.8,
                   fontFamily: "'DM Mono', monospace",
                 }}>
@@ -259,7 +259,7 @@ export default function DriftReportDemo() {
                       <th key={h} style={{
                         textAlign: "left",
                         padding: "10px 20px",
-                        color: "#4A5162",
+                        color: "#778194",
                         fontWeight: 500,
                         fontSize: "11px",
                         letterSpacing: "0.08em",
@@ -288,7 +288,7 @@ export default function DriftReportDemo() {
                         }}
                       >
                         <td style={{ padding: "12px 20px", color: "#CDD2DC" }}>{row.field}</td>
-                        <td style={{ padding: "12px 20px", color: "#8A8F9E" }}>{row.spec}</td>
+                        <td style={{ padding: "12px 20px", color: "#9AA3B3" }}>{row.spec}</td>
                         <td style={{ padding: "12px 20px", color: isIssue ? color : "#E8E3D8" }}>{row.live}</td>
                         <td style={{ padding: "12px 20px" }}>
                           <span style={{
@@ -318,7 +318,7 @@ export default function DriftReportDemo() {
             }}>
               <span style={{
                 fontSize: "11px",
-                color: "#4A5162",
+                color: "#778194",
                 fontFamily: "'DM Mono', monospace",
                 letterSpacing: "0.04em",
               }}>

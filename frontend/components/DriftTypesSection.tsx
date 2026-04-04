@@ -138,7 +138,7 @@ function DriftCard({ dt, index }: { dt: typeof driftTypes[0]; index: number }) {
       <h3 style={{ fontSize: "20px", fontWeight: 600, color: "#E8E3D8", marginBottom: "10px", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
         {dt.label}
       </h3>
-      <p style={{ fontSize: "12px", color: "#6D7382", lineHeight: 1.8, marginBottom: "20px", fontFamily: "'DM Mono', monospace" }}>
+      <p style={{ fontSize: "12px", color: "#8F99AA", lineHeight: 1.8, marginBottom: "20px", fontFamily: "'DM Mono', monospace" }}>
         {dt.description}
       </p>
 
@@ -152,14 +152,14 @@ function DriftCard({ dt, index }: { dt: typeof driftTypes[0]; index: number }) {
         fontSize: "12px",
         lineHeight: "1.8",
       }}>
-        <div style={{ display: "flex", gap: "8px", color: "#4A5162" }}>
+        <div style={{ display: "flex", gap: "8px", color: "#778194" }}>
           <span style={{ userSelect: "none" }}>spec</span>
-          <span style={{ color: "#4A5162" }}>→</span>
-          <span style={{ color: "#8A8F9E" }}>{dt.example.spec}</span>
+          <span style={{ color: "#778194" }}>→</span>
+          <span style={{ color: "#9AA3B3" }}>{dt.example.spec}</span>
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <span style={{ color: "#4A5162", userSelect: "none" }}>live</span>
-          <span style={{ color: "#4A5162" }}>→</span>
+          <span style={{ color: "#778194", userSelect: "none" }}>live</span>
+          <span style={{ color: "#778194" }}>→</span>
           <span style={{ color: dt.color }}>{dt.example.live}</span>
           <span style={{
             marginLeft: "auto",
@@ -225,19 +225,18 @@ export default function DriftTypesSection() {
             marginBottom: "16px",
             color: "#E8E3D8",
           }}>
-            4 types of drift.{" "}
-            <span style={{ color: "#D0D5DF", fontStyle: "italic" }}>All invisible.</span>
+            Drift breaks trust.{" "}
+            <span style={{ color: "#D0D5DF", fontStyle: "italic" }}>And it ships quietly.</span>
           </h2>
           <p style={{
             fontSize: "13px",
-            color: "#6D7382",
+            color: "#8F99AA",
             maxWidth: "520px",
             margin: "0 auto",
             lineHeight: 1.85,
             fontFamily: "'DM Mono', monospace",
           }}>
-            API documentation is a contract between you and your users.
-            When that contract quietly breaks, customers feel it first.
+            These mismatch classes break integrations and create avoidable support incidents.
           </p>
         </div>
 

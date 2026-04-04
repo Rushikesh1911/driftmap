@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Copy, Check } from "lucide-react";
 
 /* ─── GitHub Icon ─── */
 function GithubIcon({ size = 16 }: { size?: number }) {
@@ -123,7 +123,7 @@ function HeroImpactDemo() {
             <div style={{
               fontFamily: "'DM Mono', monospace",
               fontSize: "10px",
-              color: "#8A8F9E",
+              color: "#9AA3B3",
               textTransform: "uppercase",
               letterSpacing: "0.08em",
               marginBottom: "8px",
@@ -140,7 +140,7 @@ function HeroImpactDemo() {
             <div style={{
               fontFamily: "'DM Mono', monospace",
               fontSize: "10px",
-              color: "#8A8F9E",
+              color: "#9AA3B3",
               textTransform: "uppercase",
               letterSpacing: "0.08em",
               marginBottom: "8px",
@@ -274,7 +274,7 @@ function StatPill({ value, label }: { value: string; label: string }) {
       <span style={{
         fontFamily: "'DM Mono', monospace",
         fontSize: "10px", fontWeight: 400,
-        color: "#4A5162",
+        color: "#778194",
         letterSpacing: "0.12em",
         textTransform: "uppercase",
         marginTop: "5px",
@@ -285,20 +285,35 @@ function StatPill({ value, label }: { value: string; label: string }) {
 
 /* ─── Hero ─── */
 export default function HeroSection() {
+  const frameworkCommands = {
+    "Next.js": "npx driftmap init --framework nextjs",
+    "Node.js": "npx driftmap init --framework node",
+    "Express": "npx driftmap init --framework express",
+  } as const;
+
+  type FrameworkKey = keyof typeof frameworkCommands;
+
   const [mounted, setMounted] = useState(false);
+  const [framework, setFramework] = useState<FrameworkKey>("Next.js");
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => { const t = setTimeout(() => setMounted(true), 60); return () => clearTimeout(t); }, []);
+
+  const copyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(frameworkCommands[framework]);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Mono:wght@300;400&family=IBM+Plex+Mono:wght@400&display=swap');
 
-        @keyframes scanline {
-          0%   { top: 44px; opacity: 0; }
-          5%   { opacity: 1; }
-          95%  { opacity: 1; }
-          100% { top: 100%; opacity: 0; }
-        }
         @keyframes blink {
           0%, 100% { opacity: 1; }
           50%       { opacity: 0; }
@@ -363,7 +378,7 @@ export default function HeroSection() {
           gap: 8px;
           padding: 13px 28px;
           background: transparent;
-          color: #8A8F9E;
+          color: #9AA3B3;
           font-family: 'DM Mono', monospace;
           font-size: 13px;
           font-weight: 400;
@@ -445,14 +460,6 @@ export default function HeroSection() {
           animation: "drift-orb 12s ease-in-out infinite",
         }} />
 
-        {/* Horizontal rule lines */}
-        <div style={{
-          position: "absolute", left: 0, right: 0, top: "50%",
-          height: "1px",
-          background: "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 20%, rgba(255,255,255,0.04) 80%, transparent 100%)",
-          pointerEvents: "none", zIndex: 0,
-        }} />
-
         {/* ── Content ── */}
         <div style={{
           position: "relative", zIndex: 5,
@@ -490,7 +497,7 @@ export default function HeroSection() {
             <span style={{
               fontFamily: "'DM Mono', monospace",
               fontSize: "11px",
-              color: "#5D6575",
+              color: "#6E7788",
               letterSpacing: "0.18em",
               textTransform: "uppercase",
             }}>API Spec Drift Detection</span>
@@ -507,24 +514,23 @@ export default function HeroSection() {
             margin: "0 auto 12px",
             maxWidth: "900px",
           }}>
-            <span style={{ color: "#F1EEE6", display: "block" }}>Your API says</span>
-            <em className="gold-shimmer" style={{ display: "block", fontStyle: "italic" }}>one thing.</em>
-            <span style={{ color: "#D6DAE3", display: "block" }}>Your docs say another.</span>
+            <span style={{ color: "#F1EEE6", display: "block" }}>Stop API drift</span>
+            <em className="gold-shimmer" style={{ display: "block", fontStyle: "italic", marginTop: "0.06em" }}>before it ships.</em>
+            <span style={{ color: "#D6DAE3", display: "block" }}>Before users find it.</span>
           </h1>
 
           {/* Sub */}
           <p className="hero-fade hero-delay-3" style={{
             fontFamily: "'DM Mono', monospace",
             fontSize: "clamp(13px, 1.6vw, 16px)",
-            color: "#7A8494",
+            color: "#919BAD",
             lineHeight: 1.9,
             maxWidth: "560px",
             margin: "34px auto 0",
             fontWeight: 300,
           }}>
-            DriftMap continuously compares live API responses against your OpenAPI spec —
-            catching every type mismatch, undocumented field, and nullable violation{" "}
-            <span style={{ color: "#C2C8D4" }}>before your customers do.</span>
+            Connect your OpenAPI spec and staging URL. DriftMap checks real responses,
+            flags drift, and sends actionable diffs to Slack and GitHub in minutes.
           </p>
 
           {/* CTAs */}
@@ -550,16 +556,169 @@ export default function HeroSection() {
             </a>
           </div>
 
+          <div className="hero-fade hero-delay-4" style={{
+            marginTop: "20px",
+            maxWidth: "720px",
+            marginLeft: "auto",
+            marginRight: "auto",
+            border: "1px solid rgba(255,255,255,0.1)",
+            borderRadius: "10px",
+            background: "rgba(10,11,13,0.72)",
+            boxShadow: "0 14px 40px rgba(0,0,0,0.38), 0 0 26px rgba(201,168,76,0.08)",
+            padding: "12px",
+          }}>
+            <div style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "10px",
+              flexWrap: "wrap",
+              marginBottom: "10px",
+            }}>
+              <span style={{
+                fontFamily: "'DM Mono', monospace",
+                fontSize: "10px",
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                color: "#8F99AA",
+              }}>
+                Quick Start
+              </span>
+              <span style={{
+                fontFamily: "'DM Mono', monospace",
+                fontSize: "10px",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#778194",
+              }}>
+                One command setup
+              </span>
+            </div>
+
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              marginBottom: "10px",
+              flexWrap: "wrap",
+            }}>
+              {(Object.keys(frameworkCommands) as FrameworkKey[]).map((item) => {
+                const active = framework === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => {
+                      setFramework(item);
+                      setCopied(false);
+                    }}
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: "999px",
+                      border: active ? "1px solid rgba(201,168,76,0.42)" : "1px solid rgba(255,255,255,0.1)",
+                      background: active ? "rgba(201,168,76,0.14)" : "rgba(255,255,255,0.02)",
+                      color: active ? "#C9A84C" : "#9AA3B3",
+                      fontFamily: "'DM Mono', monospace",
+                      fontSize: "10px",
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderRadius: "8px",
+              background: "#0B0D11",
+              padding: "10px 10px 10px 12px",
+            }}>
+              <span style={{
+                flex: 1,
+                textAlign: "left",
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: "12px",
+                color: "#D7DCE6",
+                lineHeight: 1.6,
+                overflowX: "auto",
+                whiteSpace: "nowrap",
+              }}>
+                {frameworkCommands[framework]}
+              </span>
+              <button
+                type="button"
+                onClick={copyCommand}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "7px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  background: copied ? "rgba(77,168,130,0.14)" : "rgba(255,255,255,0.02)",
+                  color: copied ? "#4DA882" : "#9AA3B3",
+                  fontFamily: "'DM Mono', monospace",
+                  fontSize: "10px",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+                aria-label="Copy quick start command"
+              >
+                {copied ? <Check size={12} /> : <Copy size={12} />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+
           <p className="hero-fade hero-delay-4" style={{
             marginTop: "10px",
             fontFamily: "'DM Mono', monospace",
             fontSize: "10px",
             letterSpacing: "0.08em",
             textTransform: "uppercase",
-            color: "#7A8494",
+            color: "#8F99AA",
           }}>
-            No credit card required · Setup in under 2 minutes
+            No credit card · Setup in under 5 minutes
           </p>
+
+          <div className="hero-fade hero-delay-4" style={{
+            marginTop: "14px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            flexWrap: "wrap",
+          }}>
+            {[
+              "GitHub Action",
+              "Slack Alerts",
+              "Diff Reports",
+            ].map((item) => (
+              <span key={item} style={{
+                padding: "4px 10px",
+                borderRadius: "999px",
+                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(255,255,255,0.02)",
+                color: "#9AA3B3",
+                fontFamily: "'DM Mono', monospace",
+                fontSize: "10px",
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+              }}>
+                {item}
+              </span>
+            ))}
+          </div>
 
           {/* Stats */}
           <div className="hero-fade hero-delay-5" style={{
@@ -570,9 +729,9 @@ export default function HeroSection() {
             marginTop: "40px",
             flexWrap: "wrap",
           }}>
-            <StatPill value="94/100" label="Moat score" />
-            <StatPill value="$0" label="To get started" />
-            <StatPill value="4 types" label="Drift caught" />
+            <StatPill value="14" label="Endpoints scanned" />
+            <StatPill value="4" label="Issues detected" />
+            <StatPill value="14s" label="First run" />
           </div>
 
           {/* Divider */}
@@ -597,7 +756,7 @@ export default function HeroSection() {
               marginBottom: "12px",
             }}>
               {[
-                { label: "14 endpoints scanned", color: "#8A8F9E" },
+                { label: "14 endpoints scanned", color: "#9AA3B3" },
                 { label: "4 drift issues", color: "#C0504A" },
                 { label: "72 score • high risk", color: "#B8923A" },
               ].map((item) => (
@@ -637,10 +796,10 @@ export default function HeroSection() {
             <span style={{
               fontFamily: "'DM Mono', monospace",
               fontSize: "10px",
-              color: "#2E3240",
+              color: "#6D7688",
               letterSpacing: "0.2em",
               textTransform: "uppercase",
-            }}>scroll to explore</span>
+            }}>Scroll to explore</span>
             <div style={{
               width: "1px", height: "36px",
               background: "linear-gradient(to bottom, rgba(201,168,76,0.35), transparent)",

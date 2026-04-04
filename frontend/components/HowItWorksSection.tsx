@@ -9,7 +9,7 @@ const steps = [
     icon: Upload,
     title: "Ingest your spec",
     description:
-      "Upload your OpenAPI YAML/JSON, connect a GitHub repo, or import a Postman collection. DriftMap parses every endpoint, schema, and $ref automatically.",
+      "Upload OpenAPI, connect GitHub, or import Postman. DriftMap parses endpoints and schemas automatically.",
     code: `# Connect via GitHub
 driftmap connect \\
   --repo owner/api-repo \\
@@ -20,7 +20,7 @@ driftmap connect \\
     icon: Radar,
     title: "Crawler fires requests",
     description:
-      "DriftMap fires real HTTP requests against your staging environment using your stored credentials — Bearer token, API key, or OAuth. Your production API is never touched by default.",
+      "DriftMap runs real checks against staging using API key, bearer token, or OAuth. Production stays untouched by default.",
     code: `# Configure crawler
 {
   "baseUrl": "https://staging.api.io",
@@ -33,7 +33,7 @@ driftmap connect \\
     icon: GitCompare,
     title: "Deep diff engine runs",
     description:
-      "Every response is compared field-by-field: presence, type coercion, nullability, enum values, deprecated markers. Dynamic fields like UUIDs and timestamps are pattern-matched and excluded from false positives.",
+      "Responses are diffed field-by-field for presence, types, nullability, enums, and deprecated fields. Dynamic values are filtered to reduce noise.",
     code: `# Diff result
 - amount: number        (spec)
 + amount: "19.99"       (live)
@@ -44,7 +44,7 @@ driftmap connect \\
     icon: Bell,
     title: "Alert before customers do",
     description:
-      "Slack message with the diff inline. GitHub PR comment on every deploy. Email digest daily or weekly. Historical drift score graph so you can see exactly when things got worse.",
+      "Diff alerts are sent to Slack, GitHub, and email so teams fix drift before release.",
     code: `# GitHub Action
 - uses: driftmap/action@v1
   with:
@@ -105,12 +105,12 @@ export default function HowItWorksSection() {
               marginBottom: "0",
               color: "#E8E3D8",
             }}>
-              Spec in.{" "}
-              <span style={{ color: "#D0D5DF", fontStyle: "italic" }}>Drift report out.</span>
+              From spec to stable releases.{" "}
+              <span style={{ color: "#D0D5DF", fontStyle: "italic" }}>In 4 steps.</span>
             </h2>
           </div>
-          <p style={{ fontSize: "13px", color: "#6D7382", maxWidth: "500px", margin: "0", lineHeight: 1.85, fontFamily: "'DM Mono', monospace", justifySelf: "end" }}>
-            Four steps from zero to knowing exactly where your API drifted — continuously.
+          <p style={{ fontSize: "13px", color: "#8F99AA", maxWidth: "500px", margin: "0", lineHeight: 1.85, fontFamily: "'DM Mono', monospace", justifySelf: "end" }}>
+            Connect spec, run checks, and send ranked drift issues to the right team before deploy.
           </p>
         </div>
 
@@ -173,7 +173,7 @@ export default function HowItWorksSection() {
                     </h3>
                   </div>
 
-                  <p style={{ fontSize: "12px", color: "#6D7382", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
+                  <p style={{ fontSize: "12px", color: "#8F99AA", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
                     {step.description}
                   </p>
                 </div>

@@ -78,13 +78,13 @@ export default function Footer() {
                 border: "1px solid rgba(201,168,76,0.24)",
                 boxShadow: "0 0 20px rgba(201,168,76,0.12)",
               }}>
-                <Image src="/driftmap.png" alt="DriftMap logo" width={18} height={18} />
+                <Image src="/driftmap-logo.svg" alt="DriftMap logo" width={18} height={18} />
               </div>
               <span style={{ fontWeight: 600, fontSize: "18px", color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
                 Drift<span style={{ color: "#C9A84C" }}>Map</span>
               </span>
             </Link>
-            <p style={{ fontSize: "12px", color: "#6D7382", lineHeight: 1.9, maxWidth: "280px", fontFamily: "'DM Mono', monospace" }}>
+            <p style={{ fontSize: "12px", color: "#8F99AA", lineHeight: 1.9, maxWidth: "280px", fontFamily: "'DM Mono', monospace" }}>
               Continuously detect API spec drift before your customers do. Open source CLI.
               Powered by a deep diff engine.
             </p>
@@ -110,7 +110,7 @@ export default function Footer() {
             <div key={category}>
               <h4 style={{
                 fontSize: "10px", fontWeight: 400, letterSpacing: "0.12em",
-                textTransform: "uppercase", color: "#4A5162", marginBottom: "18px", fontFamily: "'DM Mono', monospace",
+                textTransform: "uppercase", color: "#778194", marginBottom: "18px", fontFamily: "'DM Mono', monospace",
               }}>
                 {category}
               </h4>
@@ -120,11 +120,11 @@ export default function Footer() {
                     <Link
                       href={item.href}
                       style={{
-                        fontSize: "12px", color: "#8A8F9E", fontFamily: "'DM Mono', monospace",
+                        fontSize: "12px", color: "#9AA3B3", fontFamily: "'DM Mono', monospace",
                         textDecoration: "none", transition: "color 0.15s",
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.color = "#C9A84C")}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = "#8A8F9E")}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = "#9AA3B3")}
                     >
                       {item.label}
                     </Link>
@@ -142,7 +142,7 @@ export default function Footer() {
           display: "flex", alignItems: "center", justifyContent: "space-between",
           flexWrap: "wrap", gap: "12px",
         }}>
-          <p style={{ fontSize: "11px", color: "#5D6575", fontFamily: "'DM Mono', monospace", letterSpacing: "0.04em" }}>
+          <p style={{ fontSize: "11px", color: "#778194", fontFamily: "'DM Mono', monospace", letterSpacing: "0.04em" }}>
             © {new Date().getFullYear()} DriftMap. Built by{" "}
             <a href="https://github.com/Rushikesh1911" target="_blank" rel="noopener noreferrer"
               style={{ color: "#C9A84C", textDecoration: "none" }}>
@@ -152,9 +152,9 @@ export default function Footer() {
           </p>
           <div style={{ display: "flex", gap: "20px" }}>
             {["Privacy", "Terms", "Security"].map((l) => (
-              <Link key={l} href={`/${l.toLowerCase()}`} style={{ fontSize: "11px", color: "#5D6575", textDecoration: "none", transition: "color 0.15s", fontFamily: "'DM Mono', monospace", letterSpacing: "0.04em" }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#8A8F9E")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "#5D6575")}>
+              <Link key={l} href={`/${l.toLowerCase()}`} style={{ fontSize: "11px", color: "#778194", textDecoration: "none", transition: "color 0.15s", fontFamily: "'DM Mono', monospace", letterSpacing: "0.04em" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#9AA3B3")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "#778194")}>
                 {l}
               </Link>
             ))}

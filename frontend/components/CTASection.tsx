@@ -123,27 +123,26 @@ export default function CTASection() {
                 margin: "0 auto 20px",
               }}
             >
-              Write the blog post first.
+              Catch drift before users do.
               <br />
               <span style={{ color: "#C9A84C", fontStyle: "italic" }}>
-                Then ship the product.
+                Ship with confidence.
               </span>
             </h2>
 
             <p
               style={{
                 fontSize: "clamp(13px, 1.6vw, 15px)",
-                color: "#6D7382",
+                color: "#8F99AA",
                 lineHeight: 1.65,
                 maxWidth: "520px",
                 margin: "0 auto 36px",
                 fontFamily: "'DM Mono', monospace",
               }}
             >
-              “API Drift: the silent killer of developer experience.”
-              If 200 people subscribe, start building.
-              <strong style={{ color: "#8A8F9E" }}>
-                {" "}DriftMap is already here when they do.
+              Run your first check in minutes and get a ranked drift report with clear next actions.
+              <strong style={{ color: "#9AA3B3" }}>
+                {" "}No setup overhead. No noisy alerts.
               </strong>
             </p>
 
@@ -196,7 +195,7 @@ export default function CTASection() {
                   textDecoration: "none",
                   borderRadius: "6px",
                   border: "1px solid rgba(255,255,255,0.09)",
-                  color: "#8A8F9E",
+                  color: "#9AA3B3",
                   background: "transparent",
                 }}
               >
@@ -209,7 +208,7 @@ export default function CTASection() {
               style={{
                 marginTop: "24px",
                 fontSize: "10px",
-                color: "#4A5162",
+                color: "#778194",
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
                 fontFamily: "'DM Mono', monospace",

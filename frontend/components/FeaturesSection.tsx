@@ -8,7 +8,7 @@ const features = [
     icon: GitFork,
     title: "GitHub Action",
     description:
-      "Drop one YAML into your CI/CD pipeline. Every PR gets a drift comment inline. Fail builds on Error-level drift — before it ships.",
+      "Add one workflow file. Every PR gets an inline drift report and can fail on blocking drift.",
     accent: "#6A9BB8",
     code: `- uses: driftmap/action@v1
   with:
@@ -18,7 +18,7 @@ const features = [
     icon: MessageSquareDot,
     title: "Slack Alerts with Diff",
     description:
-      "The alert shows the actual diff inside the Slack message — not a 'click here to view'. Engineers act on Slack instantly. They ignore dashboards.",
+      "Alerts include the exact diff inside Slack, so teams act immediately without opening a dashboard.",
     accent: "#B8923A",
     code: `❌ GET /orders/{id} — DRIFTED
   amount: number → "19.99"
@@ -28,21 +28,21 @@ const features = [
     icon: TrendingDown,
     title: "Historical Drift Score",
     description:
-      "Drift score over time per endpoint. A team that went from score 80 to 5 after one month of DriftMap will never cancel — it's proof they can show their manager.",
+      "Track drift score by endpoint over time and prove API quality is improving sprint over sprint.",
     accent: "#6A9BB8",
   },
   {
     icon: Lock,
     title: "AES-256-GCM Encryption",
     description:
-      "Your API keys for staging environments are stored with AES-256-GCM encryption + envelope encryption. Security page publicly documenting every approach.",
+      "Staging credentials are protected with AES-256-GCM and envelope encryption.",
     accent: "#4DA882",
   },
   {
     icon: GitBranch,
     title: "Severity Scoring",
     description:
-      "Not all drift is equal. Nullable violation = Warning. Type mismatch = Error. Undocumented field with PII = Critical. Know exactly what to fix first.",
+      "Rank issues by severity so teams fix critical drift first.",
     accent: "#B8923A",
     extras: [
       { label: "Info", color: "#6A9BB8" },
@@ -55,7 +55,7 @@ const features = [
     icon: FileJson,
     title: "Postman + OpenAPI",
     description:
-      "Upload OpenAPI YAML/JSON or import a Postman collection. Many teams don't have an OpenAPI spec — now they're your customers too.",
+      "Support OpenAPI and Postman imports, even when teams do not maintain a full spec.",
     accent: "#B8923A",
   },
 ];
@@ -114,7 +114,7 @@ function FeatureCard({ f, index }: { f: typeof features[0]; index: number }) {
       <h3 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "10px", color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
         {f.title}
       </h3>
-      <p style={{ fontSize: "12px", color: "#6D7382", lineHeight: 1.8, fontFamily: "'DM Mono', monospace" }}>
+      <p style={{ fontSize: "12px", color: "#8F99AA", lineHeight: 1.8, fontFamily: "'DM Mono', monospace" }}>
         {f.description}
       </p>
 
@@ -129,7 +129,7 @@ function FeatureCard({ f, index }: { f: typeof features[0]; index: number }) {
           fontFamily: "var(--font-geist-mono), monospace",
           fontSize: "11.5px",
           lineHeight: 1.75,
-          color: "#8A8F9E",
+          color: "#9AA3B3",
         }}>
           {f.code}
         </div>
@@ -207,10 +207,10 @@ export default function FeaturesSection() {
             </h2>
           </div>
           <p style={{
-            fontSize: "13px", color: "#6D7382", maxWidth: "520px",
+            fontSize: "13px", color: "#8F99AA", maxWidth: "520px",
             margin: "0", lineHeight: 1.85, fontFamily: "'DM Mono', monospace", justifySelf: "end",
           }}>
-            From spec ingestion to Slack alert — DriftMap covers every inch of the gap.
+            From ingestion to alerting, DriftMap closes the contract gap end to end.
           </p>
         </div>
 

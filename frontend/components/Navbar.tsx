@@ -43,7 +43,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" style={{ display: "flex", alignItems: "center", gap: "8px", textDecoration: "none" }}>
           <div style={{
-            width: "28px", height: "28px",
+            width: "32px", height: "32px",
             borderRadius: "7px",
             overflow: "hidden",
             border: "1px solid rgba(201,168,76,0.24)",
@@ -51,7 +51,7 @@ export default function Navbar() {
             background: "#0D0E11",
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
-            <Image src="/driftmap.png" alt="DriftMap logo" width={20} height={20} />
+            <Image src="/driftmap-logo.svg" alt="DriftMap logo" width={24} height={24} />
           </div>
           <span style={{ fontWeight: 600, fontSize: "18px", letterSpacing: "-0.02em", color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
             Drift<span style={{ color: "#C9A84C" }}>Map</span>
@@ -65,7 +65,7 @@ export default function Navbar() {
               key={l.label}
               href={l.href}
               style={{
-                color: "#8A8F9E",
+                color: "#9AA3B3",
                 textDecoration: "none",
                 padding: "6px 14px",
                 borderRadius: "7px",
@@ -81,7 +81,7 @@ export default function Navbar() {
                 (e.target as HTMLElement).style.background = "rgba(201,168,76,0.08)";
               }}
               onMouseLeave={e => {
-                (e.target as HTMLElement).style.color = "#8A8F9E";
+                (e.target as HTMLElement).style.color = "#9AA3B3";
                 (e.target as HTMLElement).style.background = "transparent";
               }}
             >
@@ -95,9 +95,9 @@ export default function Navbar() {
           <Link
             href="/auth/sign-in"
             className="hidden md:inline-flex"
-            style={{ color: "#8A8F9E", textDecoration: "none", fontSize: "12px", fontWeight: 400, padding: "6px 14px", transition: "color 0.2s", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "'DM Mono', monospace" }}
+            style={{ color: "#9AA3B3", textDecoration: "none", fontSize: "12px", fontWeight: 400, padding: "6px 14px", transition: "color 0.2s", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "'DM Mono', monospace" }}
             onMouseEnter={e => (e.currentTarget.style.color = "#C9A84C")}
-            onMouseLeave={e => (e.currentTarget.style.color = "#8A8F9E")}
+            onMouseLeave={e => (e.currentTarget.style.color = "#9AA3B3")}
           >
             Sign in
           </Link>
@@ -127,7 +127,7 @@ export default function Navbar() {
           <button
             className="md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
-            style={{ background: "none", border: "none", color: "#8A8F9E", cursor: "pointer", padding: "4px" }}
+            style={{ background: "none", border: "none", color: "#9AA3B3", cursor: "pointer", padding: "4px" }}
             aria-label="Toggle menu"
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -150,7 +150,7 @@ export default function Navbar() {
               onClick={() => setMenuOpen(false)}
               style={{
                 display: "block",
-                color: "#8A8F9E",
+                color: "#9AA3B3",
                 textDecoration: "none",
                 padding: "12px 0",
                 fontSize: "12px",
