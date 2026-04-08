@@ -198,7 +198,7 @@ cp .env.example .env
 # Edit .env with your database, Redis, and API credentials
 
 # Run database migrations
-npm run db:migrate
+cd backend && npm run prisma:migrate
 
 # Start the development server
 npm run dev

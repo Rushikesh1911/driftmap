@@ -17,11 +17,31 @@ model User {
   id           String   @id @default(cuid())
   fullName     String
   email        String   @unique
-  passwordHash String
+  passwordHash String?
+  googleId     String?  @unique
+  githubId     String?  @unique
+  emailVerifiedAt DateTime?
+  lastLoginAt   DateTime?
+  passwordChangedAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  emailVerificationTokens EmailVerificationToken[]
   resetTokens PasswordResetToken[]
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model PasswordResetToken {

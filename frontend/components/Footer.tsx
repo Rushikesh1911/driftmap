@@ -13,7 +13,7 @@ const links = {
   ],
   Developers: [
     { label: "Documentation", href: "/docs" },
-    { label: "GitHub Action", href: "https://rushixh.vercel.app" },
+    { label: "GitHub Action", href: "https://github.com/Rushikesh1911" },
     { label: "CLI Reference", href: "/docs/cli" },
     { label: "OpenAPI Guide", href: "/docs/openapi" },
     { label: "Postman Guide", href: "/docs/postman" },
@@ -144,7 +144,7 @@ export default function Footer() {
         }}>
           <p style={{ fontSize: "11px", color: "#778194", fontFamily: "'DM Mono', monospace", letterSpacing: "0.04em" }}>
             © {new Date().getFullYear()} DriftMap. Built by{" "}
-            <a href="https://github.com/Rushikesh1911" target="_blank" rel="noopener noreferrer"
+            <a href="https://rushixh.vercel.app" target="_blank" rel="noopener noreferrer"
               style={{ color: "#C9A84C", textDecoration: "none" }}>
               Rushikesh
             </a>

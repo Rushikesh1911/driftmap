@@ -1,11 +1,56 @@
 import "dotenv/config";
 
 import Fastify from "fastify";
+import cors from "@fastify/cors";
 import { prisma } from "./lib/prisma.js";
 import { redisConnection } from "./lib/redis.js";
 import { driftScanQueue } from "./queues/driftScanQueue.js";
+import { registerAuthRoutes } from "./routes/auth.js";
 
 const app = Fastify({ logger: true });
+
+const corsOrigins = (
+  process.env.CORS_ORIGIN ?? process.env.APP_BASE_URL ?? "http://localhost:3000"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+  .map((origin) => origin.replace(/\/$/, ""));
+
+const allowedOrigins = new Set(corsOrigins);
+
+app.register(cors, {
+  origin: (origin, callback) => {
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    const normalizedOrigin = origin.replace(/\/$/, "");
+
+    if (allowedOrigins.has(normalizedOrigin)) {
+      callback(null, true);
+      return;
+    }
+
+    if (
+      process.env.NODE_ENV !== "production" &&
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)
+    ) {
+      callback(null, true);
+      return;
+    }
+
+    callback(new Error("Origin not allowed by CORS"), false);
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+  preflight: true,
+  strictPreflight: false,
+});
+
+registerAuthRoutes(app);
 
 app.get("/health", async () => {
   const [dbStatus, redisStatus] = await Promise.all([
