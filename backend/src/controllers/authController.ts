@@ -1,5 +1,11 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
+  clearLoginThrottle,
+  getClientIpAddress,
+  isLoginThrottled,
+  registerLoginFailure,
+} from "../lib/rateLimit.js";
+import {
   AuthServiceError,
   completeOauthLogin,
   getCurrentUser,
@@ -104,10 +110,42 @@ export const loginController = async (
   request: LoginRequest,
   reply: FastifyReply,
 ) => {
+  const normalizedEmail = request.body.email?.trim().toLowerCase();
+  const clientIp = getClientIpAddress(request);
+  const throttleState = isLoginThrottled({
+    ip: clientIp,
+    email: normalizedEmail,
+  });
+
+  if (throttleState.blocked) {
+    reply.header("Retry-After", String(throttleState.retryAfterSeconds));
+    return reply.status(429).send({
+      message: "Too many failed login attempts. Please try again later.",
+    });
+  }
+
   try {
     const payload = await loginUser(request.body);
+    clearLoginThrottle({
+      ip: clientIp,
+      email: normalizedEmail,
+    });
     return reply.send(payload);
   } catch (error) {
+    if (error instanceof AuthServiceError && error.statusCode === 401) {
+      const failureResult = registerLoginFailure({
+        ip: clientIp,
+        email: normalizedEmail,
+      });
+
+      if (failureResult.isLocked) {
+        reply.header("Retry-After", String(failureResult.retryAfterSeconds));
+        return reply.status(429).send({
+          message: "Too many failed login attempts. Please try again later.",
+        });
+      }
+    }
+
     return handleControllerError(error, reply);
   }
 };

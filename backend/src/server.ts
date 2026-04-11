@@ -6,6 +6,9 @@ import { prisma } from "./lib/prisma.js";
 import { redisConnection } from "./lib/redis.js";
 import { driftScanQueue } from "./queues/driftScanQueue.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { validateEnvironment } from "./lib/env.js";
+
+validateEnvironment();
 
 const app = Fastify({ logger: true });
 

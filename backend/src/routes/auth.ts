@@ -9,13 +9,14 @@ import {
   resetPasswordController,
   verifyEmailController,
 } from "../controllers/authController.js";
+import { authRateLimitPreHandler } from "../lib/rateLimit.js";
 
 export const registerAuthRoutes = (app: FastifyInstance) => {
   app.get<{
     Params: {
       provider: "google" | "github";
     };
-  }>("/auth/oauth/:provider", oauthStartController);
+  }>("/auth/oauth/:provider", { preHandler: authRateLimitPreHandler }, oauthStartController);
 
   app.get<{
     Params: {
@@ -25,7 +26,11 @@ export const registerAuthRoutes = (app: FastifyInstance) => {
       code?: string;
       state?: string;
     };
-  }>("/auth/oauth/:provider/callback", oauthCallbackController);
+  }>(
+    "/auth/oauth/:provider/callback",
+    { preHandler: authRateLimitPreHandler },
+    oauthCallbackController,
+  );
 
   app.post<{
     Body: {
@@ -33,33 +38,45 @@ export const registerAuthRoutes = (app: FastifyInstance) => {
       email?: string;
       password?: string;
     };
-  }>("/auth/register", registerController);
+  }>("/auth/register", { preHandler: authRateLimitPreHandler }, registerController);
 
   app.get<{
     Querystring: {
       token?: string;
     };
-  }>("/auth/verify-email", verifyEmailController);
+  }>("/auth/verify-email", { preHandler: authRateLimitPreHandler }, verifyEmailController);
 
   app.post<{
     Body: {
       email?: string;
       password?: string;
     };
-  }>("/auth/login", loginController);
+  }>("/auth/login", { preHandler: authRateLimitPreHandler }, loginController);
 
-  app.get<{ Headers: { authorization?: string } }>("/auth/me", meController);
+  app.get<{ Headers: { authorization?: string } }>(
+    "/auth/me",
+    { preHandler: authRateLimitPreHandler },
+    meController,
+  );
 
   app.post<{
     Body: {
       email?: string;
     };
-  }>("/auth/forgot-password", forgotPasswordController);
+  }>(
+    "/auth/forgot-password",
+    { preHandler: authRateLimitPreHandler },
+    forgotPasswordController,
+  );
 
   app.post<{
     Body: {
       token?: string;
       password?: string;
     };
-  }>("/auth/reset-password", resetPasswordController);
+  }>(
+    "/auth/reset-password",
+    { preHandler: authRateLimitPreHandler },
+    resetPasswordController,
+  );
 };

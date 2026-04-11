@@ -2,10 +2,34 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
-const ACCESS_TOKEN_TTL_SECONDS = Number(
-  process.env.ACCESS_TOKEN_TTL_SECONDS ?? 7 * 24 * 60 * 60,
-);
-const JWT_SECRET = process.env.JWT_SECRET ?? "dev-only-change-me";
+const parseAccessTokenTtlSeconds = () => {
+  const rawValue = process.env.ACCESS_TOKEN_TTL_SECONDS;
+
+  if (!rawValue) {
+    return 7 * 24 * 60 * 60;
+  }
+
+  const parsed = Number(rawValue);
+
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new Error("ACCESS_TOKEN_TTL_SECONDS must be a positive integer.");
+  }
+
+  return parsed;
+};
+
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error("JWT_SECRET is required.");
+  }
+
+  return secret;
+};
+
+const ACCESS_TOKEN_TTL_SECONDS = parseAccessTokenTtlSeconds();
+const JWT_SECRET = getJwtSecret();
 
 export type AccessTokenPayload = {
   userId: string;
