@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Zap } from "lucide-react";
+import { AxiosError } from "axios";
+import { subscribeToUpdates } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 function GithubIcon({ size = 16 }: { size?: number }) {
   return (
@@ -15,6 +20,11 @@ function GithubIcon({ size = 16 }: { size?: number }) {
 export default function CTASection() {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [email, setEmail] = useState("");
+  const [isTouched, setIsTouched] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     const el = ref.current;
@@ -37,145 +47,129 @@ export default function CTASection() {
     };
   }, []);
 
+  const getEmailError = (value: string) => {
+    const normalizedValue = value.trim();
+
+    if (!normalizedValue) {
+      return "Please enter your email address.";
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedValue)) {
+      return "Please enter a valid email address.";
+    }
+
+    return "";
+  };
+
+  const emailError = getEmailError(email);
+
+  const handleSubscribe = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsTouched(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    if (emailError) {
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const response = await subscribeToUpdates({
+        email: email.trim(),
+        source: "landing-cta",
+      });
+
+      const submissionMessage = response.emailSent
+        ? `${response.message} A confirmation email has been sent successfully.`
+        : response.message;
+
+      setSuccessMessage(submissionMessage);
+
+      if (!response.alreadySubscribed) {
+        setEmail("");
+        setIsTouched(false);
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError<{ message?: string }>;
+      setErrorMessage(
+        axiosError.response?.data?.message ??
+          "Unable to subscribe right now. Please try again in a moment.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <section className="section" style={{ padding: "132px 0 148px" }}>
+    <section className="section py-24 lg:py-28">
       <div className="container">
-        <div
+        <Card
           ref={ref}
+          className="relative overflow-hidden border-cyan-300/20 bg-[linear-gradient(180deg,rgba(17,24,38,0.92)_0%,rgba(11,15,20,0.96)_100%)] text-center transition-all duration-700"
           style={{
-            position: "relative",
-            borderRadius: "12px",
-            overflow: "hidden",
-            padding: "80px 48px",
-            textAlign: "center",
             opacity: visible ? 1 : 0,
-            transform: visible ? "translateY(0)" : "translateY(28px)",
-            transition: "opacity 0.7s ease, transform 0.7s ease",
-            background:
-              "linear-gradient(135deg, rgba(201,168,76,0.1) 0%, rgba(201,168,76,0.04) 100%)",
-            border: "1px solid rgba(201,168,76,0.2)",
-            boxShadow:
-              "0 0 80px rgba(201,168,76,0.08), inset 0 1px 0 rgba(255,255,255,0.04)",
+            transform: visible ? "translateY(0)" : "translateY(24px)",
           }}
         >
-          {/* Background orbs */}
-          <div
-            style={{
-              position: "absolute",
-              width: "500px",
-              height: "500px",
-              background:
-                "radial-gradient(circle, rgba(201,168,76,0.16) 0%, transparent 70%)",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%,-50%)",
-              animation: "pulse-slow 6s ease-in-out infinite",
-              zIndex: 0,
-            }}
-          />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(45,212,191,0.12)_0%,transparent_65%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px]" />
 
-          <div
-            style={{
-              position: "absolute",
-              width: "200px",
-              height: "200px",
-              background:
-                "radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%)",
-              bottom: "0",
-              right: "10%",
-              zIndex: 0,
-            }}
-          />
-
-          {/* Grid overlay */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 0,
-              backgroundImage: `
-                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)
-              `,
-              backgroundSize: "40px 40px",
-            }}
-          />
-
-          {/* Content */}
-          <div style={{ position: "relative", zIndex: 2 }}>
-            <div
-              className="badge"
-              style={{ marginBottom: "24px", display: "inline-flex", borderColor: "rgba(201,168,76,0.25)", background: "rgba(201,168,76,0.08)", color: "#C9A84C", fontFamily: "'DM Mono', monospace", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.08em" }}
-            >
+          <CardContent className="relative z-10 space-y-6 px-6 py-12 sm:px-10 lg:px-14 lg:py-14">
+            <div className="inline-flex rounded-md border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-cyan-200">
               Ready to stop the drift?
             </div>
 
-            <h2
-              style={{
-                fontSize: "clamp(32px, 5vw, 60px)",
-                fontFamily: "'Cormorant Garamond', Georgia, serif",
-                fontWeight: 600,
-                color: "#E8E3D8",
-                letterSpacing: "-0.03em",
-                lineHeight: 1.07,
-                marginBottom: "20px",
-                maxWidth: "680px",
-                margin: "0 auto 20px",
-              }}
-            >
+            <h2 className="mx-auto max-w-3xl text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl lg:text-5xl">
               Catch drift before users do.
               <br />
-              <span style={{ color: "#C9A84C", fontStyle: "italic" }}>
-                Ship with confidence.
-              </span>
+              <span className="text-cyan-200">Ship with confidence.</span>
             </h2>
 
-            <p
-              style={{
-                fontSize: "clamp(13px, 1.6vw, 15px)",
-                color: "#8F99AA",
-                lineHeight: 1.65,
-                maxWidth: "520px",
-                margin: "0 auto 36px",
-                fontFamily: "'DM Mono', monospace",
-              }}
-            >
-              Run your first check in minutes and get a ranked drift report with clear next actions.
-              <strong style={{ color: "#9AA3B3" }}>
-                {" "}No setup overhead. No noisy alerts.
-              </strong>
+            <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-400">
+              Run your first check in minutes and get ranked drift reports with clear next actions. No setup overhead,
+              no noisy alerts.
             </p>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "12px",
-                justifyContent: "center",
-                flexWrap: "wrap",
-              }}
-            >
-              <Link
-                href="/auth/sign-up"
-                aria-label="Get started with DriftMap"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "14px 28px",
-                  fontSize: "11px",
-                  fontFamily: "'DM Mono', monospace",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  color: "#0A0B0D",
-                  background: "linear-gradient(135deg, #C9A84C 0%, #9B7A2A 100%)",
-                  textDecoration: "none",
-                  borderRadius: "6px",
-                  boxShadow: "0 0 24px rgba(201,168,76,0.25)",
-                }}
-              >
-                <Zap size={16} />
-                Get started — it's free
-                <ArrowRight size={15} />
+            <form onSubmit={handleSubscribe} noValidate className="mx-auto max-w-2xl space-y-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Input
+                  type="email"
+                  name="newsletterEmail"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  onBlur={() => setIsTouched(true)}
+                  placeholder="Enter your work email"
+                  aria-label="Work email"
+                  className={`h-11 text-sm ${
+                    isTouched && emailError ? "border-rose-400/60 focus:border-rose-400/70" : ""
+                  }`}
+                />
+                <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 min-w-52 px-5">
+                  {isSubmitting ? "Subscribing..." : "Get product updates"}
+                </Button>
+              </div>
+
+              {isTouched && emailError ? (
+                <p className="text-left font-mono text-[11px] text-rose-300">{emailError}</p>
+              ) : null}
+
+              {errorMessage ? (
+                <p className="font-mono text-[11px] text-rose-300">{errorMessage}</p>
+              ) : null}
+
+              {successMessage ? (
+                <p className="font-mono text-[11px] text-emerald-300">{successMessage}</p>
+              ) : null}
+            </form>
+
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link href="/auth/sign-up" aria-label="Get started with DriftMap">
+                <Button size="lg" className="min-w-52">
+                  <Zap size={16} />
+                  Get started — it&apos;s free
+                  <ArrowRight size={15} />
+                </Button>
               </Link>
 
               <a
@@ -183,41 +177,19 @@ export default function CTASection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="View DriftMap on GitHub"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "14px 28px",
-                  fontSize: "11px",
-                  fontFamily: "'DM Mono', monospace",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  textDecoration: "none",
-                  borderRadius: "6px",
-                  border: "1px solid rgba(255,255,255,0.09)",
-                  color: "#9AA3B3",
-                  background: "transparent",
-                }}
               >
-                <GithubIcon size={16} />
-                Star on GitHub
+                <Button variant="outline" size="lg" className="min-w-52">
+                  <GithubIcon size={16} />
+                  Star on GitHub
+                </Button>
               </a>
             </div>
 
-            <p
-              style={{
-                marginTop: "24px",
-                fontSize: "10px",
-                color: "#778194",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                fontFamily: "'DM Mono', monospace",
-              }}
-            >
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-slate-500">
               No credit card · Free tier forever · Open source CLI
             </p>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );

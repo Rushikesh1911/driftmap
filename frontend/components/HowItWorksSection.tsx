@@ -1,237 +1,94 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Upload, Radar, GitCompare, Bell } from "lucide-react";
+import { Cable, CloudCog, LayoutDashboard } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const steps = [
+const layers = [
   {
-    n: "01",
-    icon: Upload,
-    title: "Ingest your spec",
-    description:
-      "Upload OpenAPI, connect GitHub, or import Postman. DriftMap parses endpoints and schemas automatically.",
-    code: `# Connect via GitHub
-driftmap connect \\
-  --repo owner/api-repo \\
-  --spec-path ./openapi.yaml`,
+    icon: Cable,
+    title: "CLI layer",
+    points: [
+      "Initialize from OpenAPI or Postman",
+      "Run local scan in seconds",
+      "Share exact drift output with team",
+    ],
+    code: "npx driftmap init\n\ndriftmap scan --spec openapi.yaml --url https://staging-api.example.com",
   },
   {
-    n: "02",
-    icon: Radar,
-    title: "Crawler fires requests",
-    description:
-      "DriftMap runs real checks against staging using API key, bearer token, or OAuth. Production stays untouched by default.",
-    code: `# Configure crawler
-{
-  "baseUrl": "https://staging.api.io",
-  "auth": { "type": "bearer", "token": "***" },
-  "schedule": "hourly"
-}`,
+    icon: CloudCog,
+    title: "CI layer",
+    points: [
+      "GitHub Action on every PR",
+      "Fail build on configurable severity",
+      "Post PR comment with drift summary",
+    ],
+    code: "- uses: driftmap/action@v1\n  with:\n    fail-on-drift: error",
   },
   {
-    n: "03",
-    icon: GitCompare,
-    title: "Deep diff engine runs",
-    description:
-      "Responses are diffed field-by-field for presence, types, nullability, enums, and deprecated fields. Dynamic values are filtered to reduce noise.",
-    code: `# Diff result
-- amount: number        (spec)
-+ amount: "19.99"       (live)
-  → ERROR: TYPE_MISMATCH`,
-  },
-  {
-    n: "04",
-    icon: Bell,
-    title: "Alert before customers do",
-    description:
-      "Diff alerts are sent to Slack, GitHub, and email so teams fix drift before release.",
-    code: `# GitHub Action
-- uses: driftmap/action@v1
-  with:
-    fail-on-drift: error`,
+    icon: LayoutDashboard,
+    title: "Dashboard layer",
+    points: [
+      "Track drift score over time",
+      "Route alerts to Slack and email",
+      "Prioritize by endpoint and severity",
+    ],
+    code: "alerts:\n  - slack: #api-alerts\n  - email: platform@company.com",
   },
 ];
 
 export default function HowItWorksSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            (entry.target as HTMLElement).style.opacity = "1";
-            (entry.target as HTMLElement).style.transform = "translateY(0)";
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    itemRefs.current.forEach((el) => el && obs.observe(el));
-    return () => obs.disconnect();
-  }, []);
-
   return (
-    <section id="how-it-works" className="section" style={{ padding: "132px 0" }}>
-      {/* Background */}
-      <div style={{
-        position: "absolute",
-        inset: 0,
-        background: "linear-gradient(180deg, transparent 0%, rgba(201,168,76,0.04) 50%, transparent 100%)",
-        pointerEvents: "none",
-      }} />
-
-      <div className="container" ref={sectionRef}>
-        {/* Heading */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          alignItems: "end",
-          gap: "24px",
-          marginBottom: "76px",
-        }}>
-          <div style={{ textAlign: "left" }}>
-            <div className="badge" style={{ marginBottom: "18px", display: "inline-flex", borderColor: "rgba(201,168,76,0.25)", background: "rgba(201,168,76,0.08)", color: "#C9A84C", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              How It Works
+    <section id="how-it-works" className="section py-24 lg:py-28">
+      <div className="container space-y-12">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <div>
+            <div className="mb-4 inline-flex rounded-md border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-cyan-200">
+              Product flow
             </div>
-            <h2 style={{
-              fontSize: "clamp(36px, 5.2vw, 58px)",
-              fontWeight: 600,
-              fontFamily: "'Cormorant Garamond', Georgia, serif",
-              letterSpacing: "-0.03em",
-              lineHeight: 1.08,
-              marginBottom: "0",
-              color: "#E8E3D8",
-            }}>
-              From spec to stable releases.{" "}
-              <span style={{ color: "#D0D5DF", fontStyle: "italic" }}>In 4 steps.</span>
+            <h2 className="text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl lg:text-5xl">
+              One workflow from terminal to deploy gate.
             </h2>
           </div>
-          <p style={{ fontSize: "13px", color: "#8F99AA", maxWidth: "500px", margin: "0", lineHeight: 1.85, fontFamily: "'DM Mono', monospace", justifySelf: "end" }}>
-            Connect spec, run checks, and send ranked drift issues to the right team before deploy.
+          <p className="max-w-xl text-sm leading-7 text-slate-400">
+            DriftMap combines CLI setup, CI enforcement, and dashboard visibility so your API contract stays stable as
+            code ships.
           </p>
         </div>
 
-        {/* Steps */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
-          {steps.map((step, i) => {
-            const Icon = step.icon;
-            const isEven = i % 2 === 0;
+        <div className="grid gap-4 lg:grid-cols-3">
+          {layers.map((layer) => {
+            const Icon = layer.icon;
 
             return (
-              <div
-                key={step.n}
-                ref={(el) => { itemRefs.current[i] = el; }}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "40px",
-                  alignItems: "center",
-                  opacity: 0,
-                  transform: "translateY(28px)",
-                  transition: `opacity 0.6s ease ${i * 120}ms, transform 0.6s ease ${i * 120}ms`,
-                }}
-              >
-                {/* Content — alternates sides */}
-                <div style={{ order: isEven ? 0 : 1 }}>
-                  {/* Step number */}
-                  <div style={{
-                    display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px",
-                  }}>
-                    <span style={{
-                      fontSize: "11px",
-                      fontWeight: 400,
-                      letterSpacing: "0.12em",
-                      color: "#C9A84C",
-                      fontFamily: "var(--font-geist-mono)",
-                    }}>
-                      STEP {step.n}
-                    </span>
-                    <div style={{
-                      height: "1px",
-                      width: "40px",
-                      background: "linear-gradient(90deg, rgba(201,168,76,0.6), transparent)",
-                    }} />
+              <Card key={layer.title} className="border-white/10 bg-[var(--bg-panel)]/70">
+                <CardHeader>
+                  <div className="mb-2 inline-flex size-9 items-center justify-center rounded-md border border-cyan-300/20 bg-cyan-300/10 text-cyan-200">
+                    <Icon size={16} />
                   </div>
+                  <CardTitle className="text-lg text-slate-100">{layer.title}</CardTitle>
+                  <CardDescription className="text-xs leading-6 text-slate-400">
+                    Clear responsibilities at each layer with no handoff ambiguity.
+                  </CardDescription>
+                </CardHeader>
 
-                  {/* Icon + title */}
-                  <div style={{ display: "flex", alignItems: "center", gap: "14px", marginBottom: "14px" }}>
-                    <div style={{
-                      width: "44px", height: "44px",
-                      background: "rgba(201,168,76,0.12)",
-                      border: "1px solid rgba(201,168,76,0.22)",
-                      borderRadius: "10px",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      flexShrink: 0,
-                    }}>
-                      <Icon size={20} style={{ color: "#C9A84C" }} />
-                    </div>
-                    <h3 style={{ fontSize: "28px", fontWeight: 600, letterSpacing: "-0.03em", color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
-                      {step.title}
-                    </h3>
-                  </div>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-2">
+                    {layer.points.map((point) => (
+                      <li key={point} className="text-xs leading-6 text-slate-300">
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
 
-                  <p style={{ fontSize: "12px", color: "#8F99AA", lineHeight: 1.85, fontFamily: "'DM Mono', monospace" }}>
-                    {step.description}
-                  </p>
-                </div>
-
-                {/* Code block */}
-                <div style={{ order: isEven ? 1 : 0 }}>
-                  <div className="terminal" style={{ borderRadius: "12px" }}>
-                    <div className="terminal-header">
-                      <div className="terminal-dot" style={{ background: "#ff5f57" }} />
-                      <div className="terminal-dot" style={{ background: "#febc2e" }} />
-                      <div className="terminal-dot" style={{ background: "#28c840" }} />
-                    </div>
-                    <div style={{ padding: "20px 24px" }}>
-                      <pre style={{
-                        color: "var(--text-2)",
-                        fontFamily: "var(--font-geist-mono), monospace",
-                        fontSize: "13px",
-                        lineHeight: "1.75",
-                        whiteSpace: "pre-wrap",
-                        wordBreak: "break-word",
-                      }}>
-                        {step.code.split("\n").map((line, li) => {
-                          const isComment = line.trim().startsWith("#");
-                          const isKey = line.includes(":");
-                          const isDiff = line.startsWith("-") || line.startsWith("+") || line.includes("→");
-                          const color = isComment
-                            ? "var(--text-3)"
-                            : isDiff && line.startsWith("+")
-                            ? "var(--green)"
-                            : isDiff && line.startsWith("-")
-                            ? "var(--red)"
-                            : isDiff
-                            ? "var(--cyan)"
-                            : isKey
-                            ? "var(--violet-light)"
-                            : "var(--text-1)";
-
-                          return (
-                            <span key={li} style={{ color, display: "block" }}>
-                              {line}
-                            </span>
-                          );
-                        })}
-                      </pre>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                  <pre className="overflow-x-auto rounded-md border border-white/10 bg-[#0c121c] p-3 font-mono text-[11px] leading-6 text-cyan-200">
+                    {layer.code}
+                  </pre>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .how-it-works-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </section>
   );
 }

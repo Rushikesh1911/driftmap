@@ -15,15 +15,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DriftMap — Detect API Spec Drift Before Customers Do",
+  metadataBase: new URL("https://driftmap.dev"),
+  title: {
+    default: "DriftMap — Detect API Spec Drift Before Customers Do",
+    template: "%s | DriftMap",
+  },
   description:
     "DriftMap continuously compares your live API responses against your OpenAPI spec, detects every category of drift, and alerts your team before customers feel the pain.",
   keywords: ["API drift", "OpenAPI", "API monitoring", "spec validation", "API documentation"],
+  icons: {
+    icon: "/driftmap-logo.svg",
+    shortcut: "/driftmap-logo.svg",
+    apple: "/driftmap-logo.svg",
+  },
   openGraph: {
     title: "DriftMap — Detect API Spec Drift Before Customers Do",
     description: "Your API says one thing. Your docs say another. DriftMap finds the gap — automatically.",
     type: "website",
     url: "https://driftmap.dev",
+    siteName: "DriftMap",
   },
   twitter: {
     card: "summary_large_image",

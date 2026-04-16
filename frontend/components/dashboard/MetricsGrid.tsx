@@ -5,9 +5,9 @@ type MetricsGridProps = {
 };
 
 const toneColor: Record<DashboardMetric["tone"], string> = {
-  good: "#4DA882",
-  warn: "#B8923A",
-  bad: "#C0504A",
+  good: "#5BB98F",
+  warn: "#C9A84C",
+  bad: "#E07171",
 };
 
 export default function MetricsGrid({ metrics }: MetricsGridProps) {
@@ -21,10 +21,18 @@ export default function MetricsGrid({ metrics }: MetricsGridProps) {
       }}
     >
       {metrics.map((metric) => (
-        <article key={metric.label} className="card" style={{ padding: "16px" }}>
+        <article
+          key={metric.label}
+          style={{
+            padding: "16px",
+            border: "1px solid rgba(255,255,255,0.08)",
+            borderRadius: "12px",
+            background: "#181D29",
+          }}
+        >
           <p
             style={{
-              color: "#8F99AA",
+              color: "#778095",
               fontFamily: "'DM Mono', monospace",
               fontSize: "10px",
               letterSpacing: "0.08em",
@@ -36,7 +44,7 @@ export default function MetricsGrid({ metrics }: MetricsGridProps) {
           </p>
           <p
             style={{
-              color: "#EDE9DE",
+              color: "#ECEFF5",
               fontFamily: "'Cormorant Garamond', Georgia, serif",
               fontSize: "34px",
               lineHeight: 1,

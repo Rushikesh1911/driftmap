@@ -6,6 +6,7 @@ import { prisma } from "./lib/prisma.js";
 import { redisConnection } from "./lib/redis.js";
 import { driftScanQueue } from "./queues/driftScanQueue.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerPublicRoutes } from "./routes/public.js";
 import { validateEnvironment } from "./lib/env.js";
 
 validateEnvironment();
@@ -54,6 +55,7 @@ app.register(cors, {
 });
 
 registerAuthRoutes(app);
+registerPublicRoutes(app);
 
 app.get("/health", async () => {
   const [dbStatus, redisStatus] = await Promise.all([

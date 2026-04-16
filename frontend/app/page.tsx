@@ -5,50 +5,88 @@ import HowItWorksSection from "@/components/HowItWorksSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import DriftReportDemo from "@/components/DriftReportDemo";
 import PricingSection from "@/components/PricingSection";
+import FAQSection from "@/components/FAQSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
+import RevealOnScroll from "@/components/RevealOnScroll";
 
 export default function HomePage() {
   return (
     <>
       <Navbar />
       <main>
-        <HeroSection />
+        <RevealOnScroll>
+          <HeroSection />
+        </RevealOnScroll>
 
         {/* Divider */}
-        <div className="container">
-          <div className="divider" style={{ margin: "10px 0 6px" }} />
-        </div>
+        <RevealOnScroll>
+          <div className="container">
+            <div className="divider" style={{ margin: "10px 0 6px" }} />
+          </div>
+        </RevealOnScroll>
 
-        <DriftTypesSection />
+        <RevealOnScroll>
+          <DriftTypesSection />
+        </RevealOnScroll>
 
-        <div className="container">
-          <div className="divider" style={{ margin: "10px 0 6px" }} />
-        </div>
+        <RevealOnScroll>
+          <div className="container">
+            <div className="divider" style={{ margin: "10px 0 6px" }} />
+          </div>
+        </RevealOnScroll>
 
-        <HowItWorksSection />
+        <RevealOnScroll>
+          <HowItWorksSection />
+        </RevealOnScroll>
 
-        <div className="container">
-          <div className="divider" style={{ margin: "10px 0 6px" }} />
-        </div>
+        <RevealOnScroll>
+          <div className="container">
+            <div className="divider" style={{ margin: "10px 0 6px" }} />
+          </div>
+        </RevealOnScroll>
 
-        <FeaturesSection />
+        <RevealOnScroll>
+          <FeaturesSection />
+        </RevealOnScroll>
 
-        <div className="container">
-          <div className="divider" style={{ margin: "10px 0 6px" }} />
-        </div>
+        <RevealOnScroll>
+          <div className="container">
+            <div className="divider" style={{ margin: "10px 0 6px" }} />
+          </div>
+        </RevealOnScroll>
 
-        <DriftReportDemo />
+        <RevealOnScroll>
+          <DriftReportDemo />
+        </RevealOnScroll>
 
-        <div className="container">
-          <div className="divider" style={{ margin: "10px 0 6px" }} />
-        </div>
+        <RevealOnScroll>
+          <div className="container">
+            <div className="divider" style={{ margin: "10px 0 6px" }} />
+          </div>
+        </RevealOnScroll>
 
-        <PricingSection />
+        <RevealOnScroll>
+          <PricingSection />
+        </RevealOnScroll>
 
-        <CTASection />
+        <RevealOnScroll>
+          <div className="container">
+            <div className="divider" style={{ margin: "10px 0 6px" }} />
+          </div>
+        </RevealOnScroll>
+
+        <RevealOnScroll>
+          <FAQSection />
+        </RevealOnScroll>
+
+        <RevealOnScroll>
+          <CTASection />
+        </RevealOnScroll>
       </main>
-      <Footer />
+      <RevealOnScroll>
+        <Footer />
+      </RevealOnScroll>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { setAuthToken } from "@/lib/authToken";
 
 export default function OauthCallbackPage() {
   return (
@@ -40,6 +41,10 @@ function OauthCallbackContent() {
   const searchParams = useSearchParams();
   const token = useMemo(() => searchParams.get("token") ?? "", [searchParams]);
   const provider = useMemo(() => searchParams.get("provider") ?? "", [searchParams]);
+  const isFirstLogin = useMemo(
+    () => searchParams.get("isFirstLogin") === "1",
+    [searchParams],
+  );
 
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -49,9 +54,9 @@ function OauthCallbackContent() {
       return;
     }
 
-    localStorage.setItem("driftmap_token", token);
-    router.replace("/");
-  }, [router, token]);
+    setAuthToken(token);
+    router.replace(isFirstLogin ? "/onboarding" : "/dashboard");
+  }, [isFirstLogin, router, token]);
 
   return (
     <section

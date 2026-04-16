@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how-it-works" },
+  { label: "Integrations", href: "#integrations" },
   { label: "Pricing", href: "#pricing" },
   { label: "Docs", href: "/docs" },
+  { label: "Changelog", href: "/changelog" },
 ];
 
 export default function Navbar() {
@@ -17,162 +19,84 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
     <header
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 1000,
-        transition: "all 0.3s ease",
-        background: scrolled
-          ? "rgba(8, 9, 9, 0.86)"
-          : "transparent",
-        backdropFilter: scrolled ? "blur(20px)" : "none",
-        WebkitBackdropFilter: scrolled ? "blur(20px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(201,168,76,0.15)" : "1px solid transparent",
-      }}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors",
+        scrolled && "border-white/10 bg-[var(--bg)]/90 backdrop-blur",
+      )}
     >
-      <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px" }}>
-        {/* Logo */}
-        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "8px", textDecoration: "none" }}>
-          <div style={{
-            width: "32px", height: "32px",
-            borderRadius: "7px",
-            overflow: "hidden",
-            border: "1px solid rgba(201,168,76,0.24)",
-            boxShadow: "0 0 20px rgba(201,168,76,0.14)",
-            background: "#0D0E11",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            <Image src="/driftmap-logo.svg" alt="DriftMap logo" width={24} height={24} />
-          </div>
-          <span style={{ fontWeight: 600, fontSize: "18px", letterSpacing: "-0.02em", color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
-            Drift<span style={{ color: "#C9A84C" }}>Map</span>
-          </span>
+      <div className="container flex h-16 items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-2 no-underline">
+          <span className="font-mono text-base tracking-tight text-slate-100">DriftMap</span>
         </Link>
 
-        {/* Desktop nav */}
-        <nav style={{ display: "flex", alignItems: "center", gap: "2px" }} className="hidden md:flex">
-          {navLinks.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              style={{
-                color: "#9AA3B3",
-                textDecoration: "none",
-                padding: "6px 14px",
-                borderRadius: "7px",
-                fontSize: "12px",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                fontFamily: "'DM Mono', monospace",
-                fontWeight: 400,
-                transition: "color 0.2s, background 0.2s",
-              }}
-              onMouseEnter={e => {
-                (e.target as HTMLElement).style.color = "#C9A84C";
-                (e.target as HTMLElement).style.background = "rgba(201,168,76,0.08)";
-              }}
-              onMouseLeave={e => {
-                (e.target as HTMLElement).style.color = "#9AA3B3";
-                (e.target as HTMLElement).style.background = "transparent";
-              }}
+        <nav className="hidden items-center gap-0.5 lg:flex">
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
+              className="rounded-md px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
             >
-              {l.label}
-            </a>
+              {link.label}
+            </Link>
           ))}
         </nav>
 
-        {/* CTA */}
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div className="flex items-center gap-2">
           <Link
             href="/auth/sign-in"
-            className="hidden md:inline-flex"
-            style={{ color: "#9AA3B3", textDecoration: "none", fontSize: "12px", fontWeight: 400, padding: "6px 14px", transition: "color 0.2s", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "'DM Mono', monospace" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#C9A84C")}
-            onMouseLeave={e => (e.currentTarget.style.color = "#9AA3B3")}
+            className="hidden rounded-md px-3 py-2 font-mono text-xs uppercase tracking-[0.08em] text-slate-400 transition hover:text-slate-200 sm:inline-flex"
           >
             Sign in
           </Link>
           <Link
             href="/auth/sign-up"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "7px",
-              padding: "9px 16px",
-              fontSize: "11px",
-              fontFamily: "'DM Mono', monospace",
-              textTransform: "uppercase",
-              letterSpacing: "0.08em",
-              textDecoration: "none",
-              borderRadius: "6px",
-              color: "#0A0B0D",
-              background: "linear-gradient(135deg, #C9A84C 0%, #9B7A2A 100%)",
-              boxShadow: "0 0 20px rgba(201,168,76,0.25)",
-            }}
+            className="inline-flex items-center gap-2 rounded-md border border-cyan-300/40 bg-cyan-300 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-950 transition hover:bg-cyan-200"
           >
             Get started
             <ArrowRight size={12} />
           </Link>
-
-          {/* Mobile toggle */}
           <button
-            className="md:hidden"
-            onClick={() => setMenuOpen(!menuOpen)}
-            style={{ background: "none", border: "none", color: "#9AA3B3", cursor: "pointer", padding: "4px" }}
-            aria-label="Toggle menu"
+            type="button"
+            aria-label="Toggle navigation menu"
+            className="inline-flex rounded-md p-2 text-slate-300 lg:hidden"
+            onClick={() => setMenuOpen((value) => !value)}
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div style={{
-          background: "rgba(10, 11, 13, 0.98)",
-          borderTop: "1px solid rgba(201,168,76,0.12)",
-          padding: "16px 24px 24px",
-          backdropFilter: "blur(20px)",
-        }}>
-          {navLinks.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
+      {menuOpen ? (
+        <div className="border-t border-white/10 bg-[var(--bg)] lg:hidden">
+          <div className="container flex flex-col py-3">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                className="border-b border-white/10 px-1 py-3 font-mono text-xs uppercase tracking-[0.08em] text-slate-400 last:border-b-0"
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              href="/auth/sign-in"
+              className="mt-3 rounded-md border border-white/15 px-3 py-2 text-center font-mono text-xs uppercase tracking-[0.08em] text-slate-200"
               onClick={() => setMenuOpen(false)}
-              style={{
-                display: "block",
-                color: "#9AA3B3",
-                textDecoration: "none",
-                padding: "12px 0",
-                fontSize: "12px",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                fontFamily: "'DM Mono', monospace",
-                borderBottom: "1px solid rgba(255,255,255,0.06)",
-              }}
             >
-              {l.label}
-            </a>
-          ))}
-          <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
-            <Link href="/auth/sign-in" style={{ flex: 1, textAlign: "center", padding: "10px", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "6px", color: "#E8E3D8", textDecoration: "none", fontSize: "11px", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "'DM Mono', monospace" }}>
               Sign in
-            </Link>
-            <Link href="/auth/sign-up" style={{ flex: 1, textAlign: "center", padding: "10px", textDecoration: "none", fontSize: "11px", borderRadius: "6px", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "'DM Mono', monospace", color: "#0A0B0D", background: "linear-gradient(135deg, #C9A84C 0%, #9B7A2A 100%)" }}>
-              Get Started
             </Link>
           </div>
         </div>
-      )}
+      ) : null}
     </header>
   );
 }

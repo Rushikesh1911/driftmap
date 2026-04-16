@@ -30,3 +30,21 @@ export const getMe = async () => {
 
   return response.data;
 };
+
+export type SubscribeResponse = {
+  message: string;
+  emailSent: boolean;
+  alreadySubscribed: boolean;
+};
+
+export const subscribeToUpdates = async (input: {
+  email: string;
+  source?: string;
+}) => {
+  const response = await api.post<SubscribeResponse>("/public/subscribe", {
+    email: input.email,
+    source: input.source ?? "landing-cta",
+  });
+
+  return response.data;
+};

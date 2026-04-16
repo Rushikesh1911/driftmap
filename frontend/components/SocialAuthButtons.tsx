@@ -8,32 +8,10 @@ type ProviderButtonProps = {
 };
 
 const ProviderButton = ({ label, href, isEnabled, icon }: ProviderButtonProps) => {
-  const baseStyle: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "8px",
-    width: "100%",
-    padding: "10px 12px",
-    borderRadius: "8px",
-    border: "1px solid rgba(255,255,255,0.12)",
-    background: "rgba(10,11,16,0.75)",
-    color: "#EDE9DE",
-    textDecoration: "none",
-    fontFamily: "'DM Mono', monospace",
-    fontSize: "11px",
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
-  };
-
   if (!isEnabled) {
     return (
       <div
-        style={{
-          ...baseStyle,
-          opacity: 0.55,
-          cursor: "not-allowed",
-        }}
+        className="social-btn social-btn-disabled"
         aria-disabled
         title={`${label} is not configured yet`}
       >
@@ -44,7 +22,7 @@ const ProviderButton = ({ label, href, isEnabled, icon }: ProviderButtonProps) =
   }
 
   return (
-    <Link href={href} style={baseStyle}>
+    <Link href={href} className="social-btn">
       {icon}
       <span>{label}</span>
     </Link>
@@ -89,7 +67,7 @@ export default function SocialAuthButtons() {
     process.env.NEXT_PUBLIC_GITHUB_AUTH_URL ?? `${apiBase}/auth/oauth/github`;
 
   return (
-    <div style={{ display: "grid", gap: "10px", marginBottom: "16px" }}>
+    <div className="social-stack">
       <ProviderButton
         label="Continue with Google"
         href={googleAuthUrl}
@@ -102,27 +80,12 @@ export default function SocialAuthButtons() {
         isEnabled={Boolean(githubAuthUrl)}
         icon={<GitHubLogo />}
       />
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "10px",
-          margin: "2px 0 4px",
-        }}
-      >
-        <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.12)" }} />
-        <span
-          style={{
-            color: "#778194",
-            fontSize: "10px",
-            fontFamily: "'DM Mono', monospace",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-          }}
-        >
+      <div className="social-divider">
+        <div className="social-divider-line" />
+        <span className="social-divider-text">
           or continue with email
         </span>
-        <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.12)" }} />
+        <div className="social-divider-line" />
       </div>
     </div>
   );

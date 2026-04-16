@@ -5,18 +5,26 @@ type EndpointHealthTableProps = {
 };
 
 const statusColor: Record<EndpointHealth["status"], string> = {
-  healthy: "#4DA882",
-  watch: "#B8923A",
-  critical: "#C0504A",
+  healthy: "#5BB98F",
+  watch: "#C9A84C",
+  critical: "#E07171",
 };
 
 export default function EndpointHealthTable({ rows }: EndpointHealthTableProps) {
   return (
-    <section className="card" style={{ padding: "18px", overflowX: "auto" }}>
+    <section
+      style={{
+        padding: "18px",
+        overflowX: "auto",
+        border: "1px solid rgba(255,255,255,0.08)",
+        borderRadius: "12px",
+        background: "#181D29",
+      }}
+    >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px", gap: "10px", flexWrap: "wrap" }}>
         <h2
           style={{
-            color: "#EDE9DE",
+            color: "#ECEFF5",
             fontFamily: "'Cormorant Garamond', Georgia, serif",
             fontSize: "30px",
             lineHeight: 1,
@@ -26,7 +34,7 @@ export default function EndpointHealthTable({ rows }: EndpointHealthTableProps) 
         </h2>
         <span
           style={{
-            color: "#8F99AA",
+            color: "#778095",
             fontFamily: "'DM Mono', monospace",
             fontSize: "11px",
             textTransform: "uppercase",
@@ -46,18 +54,18 @@ export default function EndpointHealthTable({ rows }: EndpointHealthTableProps) 
         }}
       >
         <thead>
-          <tr style={{ background: "rgba(255,255,255,0.03)" }}>
+          <tr style={{ background: "#1D2330" }}>
             {["Endpoint", "Score", "Findings", "Status", "Last Scan"].map((header) => (
               <th
                 key={header}
                 style={{
                   textAlign: "left",
                   padding: "10px",
-                  color: "#8F99AA",
+                  color: "#778095",
                   fontSize: "10px",
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  borderBottom: "1px solid rgba(255,255,255,0.08)",
+                  borderBottom: "1px solid rgba(255,255,255,0.07)",
                   fontFamily: "'DM Mono', monospace",
                   fontWeight: 500,
                 }}
@@ -70,18 +78,18 @@ export default function EndpointHealthTable({ rows }: EndpointHealthTableProps) 
 
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.endpoint} style={{ background: index % 2 === 0 ? "rgba(255,255,255,0.015)" : "transparent" }}>
-              <td style={{ padding: "11px 10px", color: "#DCE1EA", fontSize: "12px" }}>{row.endpoint}</td>
-              <td style={{ padding: "11px 10px", color: row.score > 60 ? "#C0504A" : row.score > 30 ? "#B8923A" : "#4DA882", fontSize: "12px" }}>
+            <tr key={row.endpoint} style={{ background: index % 2 === 0 ? "#171C28" : "transparent" }}>
+              <td style={{ padding: "11px 10px", color: "#E0E6F0", fontSize: "12px" }}>{row.endpoint}</td>
+              <td style={{ padding: "11px 10px", color: row.score > 60 ? "#E07171" : row.score > 30 ? "#C9A84C" : "#5BB98F", fontSize: "12px" }}>
                 {row.score}/100
               </td>
-              <td style={{ padding: "11px 10px", color: "#AAB2C0", fontSize: "12px" }}>{row.findings}</td>
+              <td style={{ padding: "11px 10px", color: "#A7B0C2", fontSize: "12px" }}>{row.findings}</td>
               <td style={{ padding: "11px 10px" }}>
                 <span
                   style={{
                     color: statusColor[row.status],
-                    border: `1px solid ${statusColor[row.status]}40`,
-                    background: `${statusColor[row.status]}18`,
+                    border: `1px solid ${statusColor[row.status]}45`,
+                    background: `${statusColor[row.status]}20`,
                     borderRadius: "999px",
                     padding: "2px 8px",
                     fontFamily: "'DM Mono', monospace",
@@ -93,7 +101,7 @@ export default function EndpointHealthTable({ rows }: EndpointHealthTableProps) 
                   {row.status}
                 </span>
               </td>
-              <td style={{ padding: "11px 10px", color: "#7A8494", fontSize: "11px", fontFamily: "'DM Mono', monospace" }}>
+              <td style={{ padding: "11px 10px", color: "#778095", fontSize: "11px", fontFamily: "'DM Mono', monospace" }}>
                 {row.lastScan}
               </td>
             </tr>

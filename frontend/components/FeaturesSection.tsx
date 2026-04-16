@@ -1,227 +1,113 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { GitFork, MessageSquareDot, TrendingDown, Lock, GitBranch, FileJson } from "lucide-react";
+import { Bell, BookMarked, FileCode2, Mail, MessageSquareMore } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-const features = [
-  {
-    icon: GitFork,
-    title: "GitHub Action",
-    description:
-      "Add one workflow file. Every PR gets an inline drift report and can fail on blocking drift.",
-    accent: "#6A9BB8",
-    code: `- uses: driftmap/action@v1
-  with:
-    fail-on-drift: error`,
-  },
-  {
-    icon: MessageSquareDot,
-    title: "Slack Alerts with Diff",
-    description:
-      "Alerts include the exact diff inside Slack, so teams act immediately without opening a dashboard.",
-    accent: "#B8923A",
-    code: `❌ GET /orders/{id} — DRIFTED
-  amount: number → "19.99"
-  View → driftmap.dev/r/k82`,
-  },
-  {
-    icon: TrendingDown,
-    title: "Historical Drift Score",
-    description:
-      "Track drift score by endpoint over time and prove API quality is improving sprint over sprint.",
-    accent: "#6A9BB8",
-  },
-  {
-    icon: Lock,
-    title: "AES-256-GCM Encryption",
-    description:
-      "Staging credentials are protected with AES-256-GCM and envelope encryption.",
-    accent: "#4DA882",
-  },
-  {
-    icon: GitBranch,
-    title: "Severity Scoring",
-    description:
-      "Rank issues by severity so teams fix critical drift first.",
-    accent: "#B8923A",
-    extras: [
-      { label: "Info", color: "#6A9BB8" },
-      { label: "Warning", color: "#B8923A" },
-      { label: "Error", color: "#C0504A" },
-      { label: "Critical", color: "#C05A7A" },
-    ],
-  },
-  {
-    icon: FileJson,
-    title: "Postman + OpenAPI",
-    description:
-      "Support OpenAPI and Postman imports, even when teams do not maintain a full spec.",
-    accent: "#B8923A",
-  },
-];
+type FeatureIconProps = {
+  size?: number;
+  className?: string;
+};
 
-function FeatureCard({ f, index }: { f: typeof features[0]; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.style.opacity = "1";
-          el.style.transform = "translateY(0)";
-        }
-      },
-      { threshold: 0.1 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  const Icon = f.icon;
-
+function GitHubMark({ size = 16, className }: FeatureIconProps) {
   return (
-    <div
-      ref={ref}
-      className="card"
-      style={{
-        padding: "28px",
-        opacity: 0,
-        transform: "translateY(24px)",
-        transition: `opacity 0.5s ease ${index * 80}ms, transform 0.5s ease ${index * 80}ms`,
-        position: "relative",
-        overflow: "hidden",
-      }}
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
     >
-      {/* Background shimmer */}
-      <div className="shimmer" style={{
-        position: "absolute", inset: 0, pointerEvents: "none", borderRadius: "14px",
-      }} />
-
-      {/* Icon */}
-      <div style={{
-        width: "42px", height: "42px",
-        background: `${f.accent}18`,
-        border: `1px solid ${f.accent}30`,
-        borderRadius: "10px",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        marginBottom: "18px",
-      }}>
-        <Icon size={19} style={{ color: f.accent }} />
-      </div>
-
-      <h3 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "10px", color: "#E8E3D8", fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
-        {f.title}
-      </h3>
-      <p style={{ fontSize: "12px", color: "#8F99AA", lineHeight: 1.8, fontFamily: "'DM Mono', monospace" }}>
-        {f.description}
-      </p>
-
-      {/* Optional code snippet */}
-      {f.code && (
-        <div style={{
-          marginTop: "18px",
-          background: "#070809",
-          border: "1px solid rgba(255,255,255,0.06)",
-          borderRadius: "8px",
-          padding: "12px 14px",
-          fontFamily: "var(--font-geist-mono), monospace",
-          fontSize: "11.5px",
-          lineHeight: 1.75,
-          color: "#9AA3B3",
-        }}>
-          {f.code}
-        </div>
-      )}
-
-      {/* Severity badges */}
-      {f.extras && (
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "18px" }}>
-          {f.extras.map((e) => (
-            <span key={e.label} style={{
-              fontSize: "11px", fontWeight: 700, letterSpacing: "0.5px",
-              padding: "3px 10px", borderRadius: "4px",
-              background: `${e.color}15`, color: e.color,
-              border: `1px solid ${e.color}30`,
-            }}>
-              {e.label}
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.014 8.014 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
   );
 }
 
+const featureCards = [
+  {
+    icon: GitHubMark,
+    title: "GitHub Actions integration",
+    description: "Attach drift checks to pull requests and enforce API quality gates before merge.",
+    points: ["PR comments with endpoint diffs", "fail-on-drift by severity", "Works with monorepo workflows"],
+  },
+  {
+    icon: FileCode2,
+    title: "OpenAPI + Postman ingestion",
+    description: "Import your existing API contract source and run checks without changing your workflow.",
+    points: ["OpenAPI spec upload", "Postman collection support", "Version-aware checks"],
+  },
+  {
+    icon: Bell,
+    title: "Alert routing",
+    description: "Send drift findings to the channels teams already watch so fixes happen quickly.",
+    points: ["Severity-based notifications", "Endpoint ownership routing", "Digest and realtime modes"],
+  },
+  {
+    icon: Mail,
+    title: "Email delivery",
+    description: "Trigger clean incident-style emails for drift events and scheduled weekly summaries.",
+    points: ["Immediate alert emails", "Weekly drift summary", "Team and stakeholder lists"],
+  },
+  {
+    icon: MessageSquareMore,
+    title: "Slack context",
+    description: "Post compact summaries and direct report links to your engineering channels.",
+    points: ["Thread updates", "Clickable report deep-links", "Action-oriented formatting"],
+  },
+  {
+    icon: BookMarked,
+    title: "Docs + changelog loop",
+    description: "Keep contract changes synced with docs and changelog expectations for release hygiene.",
+    points: ["Changelog discipline", "Release checklists", "Documentation-first velocity"],
+  },
+];
+
 export default function FeaturesSection() {
-  const headingRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = headingRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.style.opacity = "1";
-          el.style.transform = "translateY(0)";
-        }
-      },
-      { threshold: 0.1 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
   return (
-    <section id="features" className="section" style={{ padding: "132px 0" }}>
-      <div className="container">
-        <div
-          ref={headingRef}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            alignItems: "end",
-            gap: "24px",
-            marginBottom: "72px",
-            opacity: 0,
-            transform: "translateY(20px)",
-            transition: "opacity 0.6s ease, transform 0.6s ease",
-          }}
-        >
-          <div style={{ textAlign: "left" }}>
-            <div className="badge" style={{ marginBottom: "18px", display: "inline-flex", borderColor: "rgba(201,168,76,0.25)", background: "rgba(201,168,76,0.08)", color: "#C9A84C", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-              Features
+    <section id="integrations" className="section py-24 lg:py-28">
+      <div className="container space-y-12">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <div>
+            <div className="mb-4 inline-flex rounded-md border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-cyan-200">
+              Integrations and trust
             </div>
-            <h2 style={{
-              fontSize: "clamp(36px, 5.2vw, 58px)",
-              fontWeight: 600,
-              fontFamily: "'Cormorant Garamond', Georgia, serif",
-              letterSpacing: "-0.03em",
-              lineHeight: 1.08,
-              marginBottom: "0",
-              color: "#E8E3D8",
-            }}>
-              Everything you need to{" "}
-              <span style={{ color: "#D0D5DF", fontStyle: "italic" }}>kill drift forever.</span>
+            <h2 className="text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl lg:text-5xl">
+              Built for real API product operations.
             </h2>
           </div>
-          <p style={{
-            fontSize: "13px", color: "#8F99AA", maxWidth: "520px",
-            margin: "0", lineHeight: 1.85, fontFamily: "'DM Mono', monospace", justifySelf: "end",
-          }}>
-            From ingestion to alerting, DriftMap closes the contract gap end to end.
+
+          <p className="max-w-xl text-sm leading-7 text-slate-400">
+            Clear capability blocks, production-ready alerts, and release-friendly documentation flow — designed for
+            teams shipping continuously.
           </p>
         </div>
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-          gap: "20px",
-        }}>
-          {features.map((f, i) => (
-            <FeatureCard key={f.title} f={f} index={i} />
-          ))}
+        <div id="features" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {featureCards.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <Card key={item.title} className="border-white/10 bg-[var(--bg-panel)]/70">
+                <CardHeader>
+                  <div className="mb-2 inline-flex size-9 items-center justify-center rounded-md border border-cyan-300/20 bg-cyan-300/10 text-cyan-200">
+                    <Icon size={16} />
+                  </div>
+                  <CardTitle className="text-lg text-slate-100">{item.title}</CardTitle>
+                  <CardDescription className="text-xs leading-6 text-slate-400">{item.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2">
+                    {item.points.map((point) => (
+                      <li key={point} className="font-mono text-[11px] leading-6 text-slate-300">
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>

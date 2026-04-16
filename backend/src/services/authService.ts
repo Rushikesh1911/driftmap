@@ -253,6 +253,7 @@ export const loginUser = async (input: { email?: string; password?: string }) =>
     throw new AuthServiceError("Please verify your email before signing in.", 403);
   }
 
+  const isFirstLogin = !user.lastLoginAt;
   const now = new Date();
 
   await prisma.user.update({
@@ -277,6 +278,7 @@ export const loginUser = async (input: { email?: string; password?: string }) =>
 
   return {
     token,
+    isFirstLogin,
     user: {
       id: user.id,
       fullName: user.fullName,
@@ -576,19 +578,18 @@ export const completeOauthLogin = async (input: {
                 email: profile.email,
                 googleId: profile.providerId,
                 emailVerifiedAt: new Date(),
-                lastLoginAt: new Date(),
               }
             : {
                 fullName: profile.fullName,
                 email: profile.email,
                 githubId: profile.providerId,
                 emailVerifiedAt: new Date(),
-                lastLoginAt: new Date(),
               },
       });
     }
   }
 
+  const isFirstLogin = !user.lastLoginAt;
   const now = new Date();
 
   user = await prisma.user.update({
@@ -607,6 +608,7 @@ export const completeOauthLogin = async (input: {
   const redirectUrl = new URL(FRONTEND_OAUTH_CALLBACK_URL);
   redirectUrl.searchParams.set("token", token);
   redirectUrl.searchParams.set("provider", provider);
+  redirectUrl.searchParams.set("isFirstLogin", isFirstLogin ? "1" : "0");
 
   return {
     redirectUrl: redirectUrl.toString(),
