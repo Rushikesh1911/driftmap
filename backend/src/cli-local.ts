@@ -5,7 +5,7 @@ import YAML from "yaml";
 import { scan, autoDiscover, type ScanReport, type DriftFinding } from "./scanner/standaloneScanner.js";
 
 const PACKAGE_NAME = "driftmap";
-const CURRENT_VERSION = "1.0.0";
+const CURRENT_VERSION = "1.0.4";
 
 const checkForUpdates = async () => {
   try {
@@ -94,34 +94,32 @@ const printHelp = () => {
 DriftMap CLI - API Drift Detection Tool
 
 USAGE:
-  driftmap check [OPTIONS]
+  driftmap check -u <url> [options]
 
 OPTIONS:
   -s, --spec <path>        Path to OpenAPI spec file (JSON or YAML)
   -u, --url <url>          Base URL of the API to scan
-  --auto-discover          Auto-discover API endpoints (no spec required)
-  --auth-type <type>       Authentication type (only 'bearer' supported)
-  --auth-token <token>     Authentication token
-  -o, --output <format>    Output format: 'table' (default), 'json'
-  --sync                   Upload results to DriftMap cloud (requires --backend and --api-key)
-  --backend <url>          Backend API URL (default: https://api.driftmap.com)
-  --api-key <key>          DriftMap API key for cloud sync
-  -h, --help               Show this help message
+  --auto-discover          Auto-discover API endpoints (default if no spec)
+  -a, --auth-type <type>   Auth type (bearer)
+  -t, --auth-token <token> Auth token
+  -o, --output <format>    Output format: table or json
+  --sync                   Sync results to cloud
+  -b, --backend <url>      Backend URL for sync
+  -k, --api-key <key>      API key for cloud sync
 
 EXAMPLES:
-  # Auto-discover mode (no spec required)
-  driftmap check --url https://api.example.com --auto-discover
+  # Auto-discover (default - no spec needed)
+  driftmap check --url https://api.example.com
 
-  # Local scan with spec
-  driftmap check --spec openapi.yaml --url https://api.example.com
+  # With OpenAPI spec
+  driftmap check -s openapi.yaml -u https://api.example.com
 
-  # Scan with authentication
-  driftmap check --spec openapi.yaml --url https://api.example.com \\
-    --auth-type bearer --auth-token your-token-here
+  # With auth
+  driftmap check -u https://api.example.com -a bearer -t your-token
 
-  # Scan and sync to cloud
-  driftmap check --spec openapi.yaml --url https://api.example.com \\
-    --sync --backend http://localhost:4000 --api-key your-api-key
+  # Sync to cloud
+  driftmap check -u https://api.example.com \\
+    --sync -b http://localhost:4000 -k your-api-key
 
   # Output as JSON
   driftmap check --spec openapi.yaml --url https://api.example.com --output json
@@ -150,6 +148,15 @@ const printTable = (report: ScanReport) => {
   console.log(`  Scanned Endpoints  ${report.scannedEndpoints}`);
   console.log(`  Failed Endpoints   ${report.failedEndpoints}`);
   console.log(`  Drift Score        ${report.driftScore}/100`);
+  if (report.driftScore === 0) {
+    console.log(`                     Perfect match with baseline`);
+  } else if (report.driftScore < 20) {
+    console.log(`                     Minor drift detected`);
+  } else if (report.driftScore < 50) {
+    console.log(`                     Moderate drift detected`);
+  } else {
+    console.log(`                     Severe drift detected`);
+  }
   console.log(`  Duration           ${(report.durationMs / 1000).toFixed(2)}s`);
   console.log("");
 
@@ -161,28 +168,34 @@ const printTable = (report: ScanReport) => {
     });
   });
 
-  console.log("Severity Counts");
   console.log("  " + "─".repeat(50));
   console.log(`  INFO      ${severityCounts.info.toString().padStart(3)}  ${printSeverity("warning").padStart(8)}  ${severityCounts.warning.toString().padStart(3)}  ERROR     ${severityCounts.error.toString().padStart(3)}  ${printSeverity("critical").padStart(8)}  ${severityCounts.critical.toString().padStart(3)}`);
   console.log("");
 
   // Endpoint findings
-  console.log("Endpoint Findings");
+  console.log("\nEndpoint Findings");
   console.log("  " + "─".repeat(50));
 
-  report.endpointResults.forEach((result) => {
-    const status = result.errorMessage ? "FAILED" : "LIVE";
-    const statusColor = result.errorMessage ? "\x1b[31m" : "\x1b[32m";
-    console.log(`\n${result.method} ${result.path}  status:${result.statusCode || "N/A"}  score:${result.driftScore}  attempts:${result.attemptCount}  ${statusColor}${status}\x1b[0m`);
+  for (const endpoint of report.endpointResults) {
+    const statusCode = endpoint.statusCode ?? 0;
+    const statusColor = statusCode >= 200 && statusCode < 300 ? severityColors.reset : severityColors.error;
+    const statusText = statusCode >= 200 && statusCode < 300 ? "OK" : "ERROR";
+    const scoreColor = endpoint.driftScore === 0 ? severityColors.reset : (endpoint.driftScore < 20 ? severityColors.warning : severityColors.error);
+    const driftText = endpoint.driftScore === 0 ? "No drift" : `Drift (${endpoint.driftScore})`;
 
-    if (result.findings.length === 0) {
-      console.log(`  ✓ no drift findings`);
+    console.log(
+      `${endpoint.method.padEnd(4)} ${endpoint.path.padEnd(12)}  ${statusColor}${statusCode} ${statusText}${severityColors.reset}  ${scoreColor}${driftText}${severityColors.reset}`
+    );
+
+    if (endpoint.findings.length === 0) {
+      console.log(`  ${severityColors.reset}✓${severityColors.reset} No drift findings`);
     } else {
-      result.findings.forEach((finding) => {
+      for (const finding of endpoint.findings) {
         console.log(`  [${printSeverity(finding.severity)}] ${finding.kind} at ${finding.fieldPath} -> ${finding.message}`);
-      });
+      }
     }
-  });
+    console.log("");
+  };
 
   console.log("");
 };
@@ -225,10 +238,28 @@ const syncToCloud = async (report: ScanReport, backendUrl: string, apiKey: strin
 const main = async () => {
   const args = parseArgs();
 
+  // Show helpful default output if no command provided
   if (!args.url) {
-    console.error("Error: --url is required");
-    console.log("Run 'driftmap check --help' for usage information");
-    process.exit(1);
+    console.log(`
+DriftMap CLI - API Drift Detection Tool
+
+USAGE:
+  npx driftmap check --url <your-api-url>
+
+EXAMPLES:
+  npx driftmap check --url https://api.example.com
+  npx driftmap check --url http://localhost:4000
+
+TIP:
+  Run 'npx driftmap check --help' for full options
+`);
+    process.exit(0);
+  }
+
+  // Smart default: if no URL provided, try localhost:4000
+  const url = args.url || "http://localhost:4000";
+  if (!args.url) {
+    console.log("No URL provided, using default: http://localhost:4000\n");
   }
 
   // Check if spec file exists, if not, auto-fallback to auto-discovery
@@ -242,10 +273,9 @@ const main = async () => {
     }
   }
 
+  // Default to auto-discovery if neither spec nor auto-discover flag provided
   if (!args.spec && !useAutoDiscover) {
-    console.error("Error: --spec or --auto-discover is required");
-    console.log("Run 'driftmap check --help' for usage information");
-    process.exit(1);
+    useAutoDiscover = true;
   }
 
   if (args.sync && (!args.backend || !args.apiKey)) {
@@ -255,13 +285,12 @@ const main = async () => {
   }
 
   console.log("▶ Starting scan...");
-  console.log(`  URL:   ${args.url}`);
+  console.log(`  URL:   ${url}`);
   if (args.spec && !useAutoDiscover) {
     console.log(`  Spec:  ${args.spec}`);
   }
-  if (useAutoDiscover) {
-    console.log(`  Mode:  Auto-discovery`);
-  }
+  console.log(`  Mode:  ${useAutoDiscover ? "Auto-discovery (no OpenAPI spec provided)" : "Spec-based"}`);
+  console.log("");
   if (args.authType) {
     console.log(`  Auth:  ${args.authType}`);
   }
@@ -278,7 +307,7 @@ const main = async () => {
     if (useAutoDiscover) {
       console.log("▶ Auto-discovering API endpoints...");
       const discoveryResult = await autoDiscover(
-        args.url,
+        url,
         args.authType || null,
         args.authToken || null,
       );
@@ -293,6 +322,26 @@ const main = async () => {
       spec = discoveryResult.spec;
       isNewBaseline = discoveryResult.isNew;
       baselinePath = discoveryResult.baselinePath;
+      
+      // Show confidence warning for low confidence baselines
+      if (!isNewBaseline) {
+        try {
+          const baselineContent = readFileSync(baselinePath, "utf-8");
+          const baseline = YAML.parse(baselineContent);
+          const confidence = baseline["x-driftmap"]?.confidence;
+          const sampleSize = baseline["x-driftmap"]?.sampleSize;
+          
+          if (confidence === "low" || confidence === "medium") {
+            console.log(`  ⚠  Low confidence baseline (only ${sampleSize} samples)`);
+          }
+        } catch {
+          // Ignore if baseline can't be read
+        }
+      } else {
+        // First scan warning
+        console.log(`  ⚠  First scan - baseline confidence will be low initially`);
+      }
+      
       console.log("");
     } else {
       spec = args.spec;
@@ -301,7 +350,7 @@ const main = async () => {
     const report = await scan({
       spec: useAutoDiscover ? spec : undefined,
       specPath: useAutoDiscover ? undefined : args.spec,
-      baseUrl: args.url,
+      baseUrl: url,
       auth: args.authType && args.authToken ? { type: args.authType, token: args.authToken } : undefined,
     });
 
@@ -316,6 +365,31 @@ const main = async () => {
     if (useAutoDiscover && isNewBaseline) {
       console.log("\nℹ  This was the first scan - no drift detected yet.");
       console.log("  Run again later to detect drift against this baseline.");
+      process.exit(0);
+    }
+
+    // Exit with error code if drift detected (for CI/CD)
+    if (report.driftScore > 0 && !isNewBaseline) {
+      console.log("\n⚠  Drift detected - API does not match baseline");
+      process.exit(1);
+    }
+
+    console.log("\n✓ No breaking changes detected");
+    
+    // Show confidence warning if applicable
+    if (useAutoDiscover && !isNewBaseline) {
+      try {
+        const baselineContent = readFileSync(baselinePath, "utf-8");
+        const baseline = YAML.parse(baselineContent);
+        const confidence = baseline["x-driftmap"]?.confidence;
+        const sampleSize = baseline["x-driftmap"]?.sampleSize;
+        
+        if (confidence === "low" || confidence === "medium") {
+          console.log(`⚠  Baseline confidence is low (only ${sampleSize} samples)`);
+        }
+      } catch {
+        // Ignore if baseline can't be read
+      }
     }
 
     // Sync to cloud if requested

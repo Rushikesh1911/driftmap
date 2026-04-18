@@ -1,0 +1,101 @@
+openapi: 3.0.0
+info:
+  title: Auto-Discovered API
+  version: 1.0.0
+paths:
+  /:
+    get:
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bharat Seeder backend running!
+                    x-drift-stability: stable
+                    x-drift-variability: 0.3333333333333333
+                    x-drift-variability-label: medium
+                    enum:
+                      - Bharat Seeder backend running!
+                    x-drift-confidence: low
+                  status:
+                    type: string
+                    example: healthy
+                    x-drift-stability: stable
+                    x-drift-variability: 0.3333333333333333
+                    x-drift-variability-label: medium
+                    enum:
+                      - healthy
+                    x-drift-confidence: low
+                  timestamp:
+                    type: string
+                    example: 2026-04-18T18:36:05.858Z
+                    format: date-time
+                    x-drift-ignore: true
+                    x-drift-stability: dynamic
+                  version:
+                    type: string
+                    example: 1.0.0
+                    x-drift-stability: stable
+                    x-drift-variability: 0.3333333333333333
+                    x-drift-variability-label: medium
+                    x-drift-role: version
+                    enum:
+                      - 1.0.0
+                    x-drift-confidence: low
+                required:
+                  - message
+                  - status
+                  - timestamp
+                  - version
+                additionalProperties: false
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Bad request
+                required:
+                  - error
+                additionalProperties: false
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                required:
+                  - error
+                additionalProperties: false
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Internal server error
+                required:
+                  - error
+                additionalProperties: false
+x-driftmap:
+  createdAt: 2026-04-18T18:36:06.136Z
+  source: auto-discovery
+  sampleSize: 3
+  confidence: low
+  baseUrl: http://localhost:5000
+  baselineVersion: 1

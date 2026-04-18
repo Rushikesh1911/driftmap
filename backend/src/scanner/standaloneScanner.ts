@@ -30,6 +30,13 @@ type OpenApiSchema = {
   minItems?: number;
   maxItems?: number;
   $ref?: string;
+  example?: unknown;
+  "x-drift-ignore"?: boolean;
+  "x-drift-confidence"?: string;
+  "x-drift-stability"?: string;
+  "x-drift-variability"?: number;
+  "x-drift-variability-label"?: string;
+  "x-drift-role"?: string;
 };
 
 type OpenApiSpec = {
@@ -43,6 +50,14 @@ type OpenApiSpec = {
     schemas?: Record<string, OpenApiSchema>;
   };
   paths: Record<string, Record<string, { responses?: Record<string, unknown> }>>;
+  "x-driftmap"?: {
+    createdAt: string;
+    source: string;
+    sampleSize: number;
+    confidence: string;
+    baseUrl: string;
+    baselineVersion: number;
+  };
 };
 
 type DriftFindingKind =
@@ -557,6 +572,12 @@ const compareSchema = (
   findings: DriftFinding[],
 ): void => {
   const resolvedSchema = resolveSchema(schema, spec);
+  
+  // Skip validation if field is marked as x-drift-ignore
+  if (resolvedSchema["x-drift-ignore"] === true) {
+    return;
+  }
+  
   const expectedTypes = getSchemaTypeSet(resolvedSchema);
 
   if (actualValue === null && !expectedTypes.has("null")) {
@@ -578,9 +599,13 @@ const compareSchema = (
 
   if (Array.isArray(resolvedSchema.enum) && resolvedSchema.enum.length > 0) {
     if (!isEnumMatch(actualValue, resolvedSchema.enum)) {
+      // Use enum confidence to determine severity
+      const confidence = resolvedSchema["x-drift-confidence"] || "high";
+      const severity = confidence === "low" ? "warning" : "error";
+      
       findings.push({
         kind: "type_mismatch",
-        severity: "error",
+        severity,
         fieldPath,
         expectedType: `enum(${resolvedSchema.enum.map((value) => JSON.stringify(value)).join(", ")})`,
         actualType: JSON.stringify(actualValue),
@@ -872,7 +897,182 @@ const runOperation = async (
   };
 };
 
-const inferSchemaFromValue = (value: unknown): OpenApiSchema => {
+const inferSchemaFromSamples = (samples: unknown[], fieldPath: string = ""): OpenApiSchema => {
+  if (samples.length === 0) {
+    return {};
+  }
+
+  // If only one sample, fall back to single value inference
+  if (samples.length === 1) {
+    return inferSchemaFromValue(samples[0], fieldPath);
+  }
+
+  const firstSample = samples[0];
+  const allNull = samples.every(s => s === null);
+
+  if (allNull) {
+    return { type: "null", nullable: true };
+  }
+
+  if (firstSample === null) {
+    return { type: "null", nullable: true };
+  }
+
+  // Handle arrays
+  const allArrays = samples.every(s => Array.isArray(s));
+  if (allArrays) {
+    const allItems = samples.flatMap(s => s as unknown[]);
+    if (allItems.length === 0) {
+      return { type: "array", items: {} };
+    }
+    return {
+      type: "array",
+      items: inferSchemaFromSamples(allItems, fieldPath),
+    };
+  }
+
+  // Handle objects
+  const allObjects = samples.every(s => typeof s === "object" && s !== null && !Array.isArray(s));
+  if (allObjects) {
+    const properties: Record<string, OpenApiSchema> = {};
+    const required: string[] = [];
+    const fieldSamples: Record<string, unknown[]> = {};
+
+    // Collect all field names across all samples
+    for (const sample of samples) {
+      for (const key of Object.keys(sample as Record<string, unknown>)) {
+        if (!fieldSamples[key]) {
+          fieldSamples[key] = [];
+        }
+        fieldSamples[key].push((sample as Record<string, unknown>)[key]);
+      }
+    }
+
+    // Infer schema for each field with probabilistic required detection
+    for (const [key, vals] of Object.entries(fieldSamples)) {
+      const fieldRequiredCount = vals.filter(v => v !== undefined).length;
+      const fieldRequiredRatio = fieldRequiredCount / vals.length;
+      
+      // Field is required if present in 80%+ of samples
+      if (fieldRequiredRatio >= 0.8) {
+        required.push(key);
+      }
+      
+      properties[key] = inferSchemaFromSamples(vals, `${fieldPath}.${key}`);
+    }
+
+    return { type: "object", properties, required, additionalProperties: false };
+  }
+
+  // Handle primitives with enum inference
+  const allStrings = samples.every(s => typeof s === "string");
+  if (allStrings) {
+    const uniqueValues = [...new Set(samples as string[])];
+    const firstValue = uniqueValues[0];
+    let format: string | undefined;
+    let ignore = false;
+    
+    // Detect format from first value
+    if (/^\d{4}-\d{2}-\d{2}T/.test(firstValue)) {
+      format = "date-time";
+      ignore = true;
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(firstValue)) {
+      format = "date";
+      ignore = true;
+    } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(firstValue)) {
+      format = "email";
+    } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(firstValue)) {
+      format = "uuid";
+      ignore = true;
+    }
+
+    // Generate schema with conditional enum (skip for dynamic fields)
+    const schema: OpenApiSchema & { "x-drift-confidence"?: string; "x-drift-stability"?: string; "x-drift-variability"?: number } = {
+      type: "string",
+      example: firstValue,
+    };
+    
+    if (format) schema.format = format;
+    
+    // Calculate variability
+    const variability = uniqueValues.length / samples.length;
+    
+    // Stability detection: is this field behaviorally stable?
+    let stabilityLabel: string;
+    if (ignore) {
+      stabilityLabel = "dynamic";
+    } else if (uniqueValues.length === 1) {
+      stabilityLabel = "stable";
+    } else if (uniqueValues.length <= 5 && variability <= 0.5) {
+      stabilityLabel = "enum_candidate";
+    } else if (uniqueValues.length <= 10 && samples.length >= 5) {
+      stabilityLabel = "enum_candidate";
+    } else {
+      stabilityLabel = "unstable";
+    }
+    
+    // Calculate variability label
+    let variabilityLabel: string;
+    if (variability <= 0.33) {
+      variabilityLabel = "low";
+    } else if (variability <= 0.66) {
+      variabilityLabel = "medium";
+    } else {
+      variabilityLabel = "high";
+    }
+    
+    // Add stability metadata
+    if (ignore) {
+      schema["x-drift-ignore"] = true;
+      schema["x-drift-stability"] = stabilityLabel;
+    } else {
+      schema["x-drift-stability"] = stabilityLabel;
+      schema["x-drift-variability"] = variability;
+      schema["x-drift-variability-label"] = variabilityLabel;
+    }
+    
+    // Add role detection for special fields
+    if (fieldPath === "version" || fieldPath.endsWith(".version")) {
+      schema["x-drift-role"] = "version";
+    }
+    
+    // Only add enum if field is stable/enum_candidate and has sufficient samples
+    if ((stabilityLabel === "stable" || stabilityLabel === "enum_candidate") && samples.length >= 3) {
+      schema.enum = uniqueValues;
+      
+      // Add confidence based on sample size and unique value count
+      let enumConfidence: string;
+      if (uniqueValues.length === 1) {
+        enumConfidence = "low"; // Single value - low confidence
+      } else if (uniqueValues.length <= 5) {
+        enumConfidence = "high";
+      } else if (uniqueValues.length <= 10) {
+        enumConfidence = "medium";
+      } else {
+        enumConfidence = "low";
+      }
+      
+      schema["x-drift-confidence"] = enumConfidence;
+    }
+    
+    return schema;
+  }
+
+  const allNumbers = samples.every(s => typeof s === "number");
+  if (allNumbers) {
+    const allIntegers = samples.every(s => Number.isInteger(s));
+    return allIntegers ? { type: "integer", example: firstSample as number } : { type: "number", example: firstSample as number };
+  }
+
+  const allBooleans = samples.every(s => typeof s === "boolean");
+  if (allBooleans) {
+    return { type: "boolean", example: firstSample as boolean };
+  }
+
+  return inferSchemaFromValue(firstSample, fieldPath);
+};
+
+const inferSchemaFromValue = (value: unknown, fieldPath: string = ""): OpenApiSchema => {
   if (value === null) {
     return { type: "null", nullable: true };
   }
@@ -883,38 +1083,43 @@ const inferSchemaFromValue = (value: unknown): OpenApiSchema => {
     }
     return {
       type: "array",
-      items: inferSchemaFromValue(value[0]),
+      items: inferSchemaFromValue(value[0], fieldPath),
     };
   }
 
   if (typeof value === "object" && value !== null) {
     const properties: Record<string, OpenApiSchema> = {};
+    const required: string[] = [];
     for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
-      properties[key] = inferSchemaFromValue(val);
+      properties[key] = inferSchemaFromValue(val, `${fieldPath}.${key}`);
+      required.push(key);
     }
-    return { type: "object", properties };
+    return { type: "object", properties, required, additionalProperties: false };
   }
 
   if (typeof value === "string") {
     // Try to detect specific formats
     if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
-      return { type: "string", format: "date-time" };
+      return { type: "string", format: "date-time", example: value, "x-drift-ignore": true };
     }
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      return { type: "string", format: "date" };
+      return { type: "string", format: "date", example: value, "x-drift-ignore": true };
     }
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      return { type: "string", format: "email" };
+      return { type: "string", format: "email", example: value };
     }
-    return { type: "string" };
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+      return { type: "string", format: "uuid", example: value, "x-drift-ignore": true };
+    }
+    return { type: "string", example: value };
   }
 
   if (typeof value === "number") {
-    return Number.isInteger(value) ? { type: "integer" } : { type: "number" };
+    return Number.isInteger(value) ? { type: "integer", example: value } : { type: "number", example: value };
   }
 
   if (typeof value === "boolean") {
-    return { type: "boolean" };
+    return { type: "boolean", example: value };
   }
 
   return {};
@@ -924,24 +1129,34 @@ const discoverEndpoints = async (
   baseUrl: string,
   authType: string | null,
   authToken: string | null,
-): Promise<{ path: string; method: string; schema: OpenApiSchema }[]> => {
-  const discovered: { path: string; method: string; schema: OpenApiSchema }[] = [];
+): Promise<{ path: string; method: string; schema: OpenApiSchema; sampleSize: number }[]> => {
+  const discovered: { path: string; method: string; schema: OpenApiSchema; sampleSize: number }[] = [];
+  const SAMPLE_COUNT = 3; // Collect 3 samples per endpoint for statistical reliability
 
   for (const path of COMMON_ENDPOINTS) {
     for (const method of ["get"] as const) {
-      try {
-        const url = `${baseUrl}${path}`;
-        const result = await fetchOperationResponse(method, url, authType, authToken);
+      const samples: unknown[] = [];
+      
+      for (let i = 0; i < SAMPLE_COUNT; i++) {
+        try {
+          const url = `${baseUrl}${path}`;
+          const result = await fetchOperationResponse(method, url, authType, authToken);
 
-        if (result.statusCode === 200 && result.responseBody) {
-          discovered.push({
-            path,
-            method: method.toUpperCase(),
-            schema: inferSchemaFromValue(result.responseBody),
-          });
+          if (result.statusCode === 200 && result.responseBody) {
+            samples.push(result.responseBody);
+          }
+        } catch {
+          // Endpoint doesn't exist or errors - skip
         }
-      } catch {
-        // Endpoint doesn't exist or errors - skip
+      }
+
+      if (samples.length > 0) {
+        discovered.push({
+          path,
+          method: method.toUpperCase(),
+          schema: inferSchemaFromSamples(samples),
+          sampleSize: samples.length,
+        });
       }
     }
   }
@@ -951,11 +1166,14 @@ const discoverEndpoints = async (
 
 const generateOpenApiSpec = (
   baseUrl: string,
-  discoveredEndpoints: { path: string; method: string; schema: OpenApiSchema }[],
+  discoveredEndpoints: { path: string; method: string; schema: OpenApiSchema; sampleSize: number }[],
 ): OpenApiSpec => {
   const paths: Record<string, Record<string, { responses: Record<string, unknown> }>> = {};
+  let totalSampleSize = 0;
 
   for (const endpoint of discoveredEndpoints) {
+    totalSampleSize += endpoint.sampleSize;
+    
     if (!paths[endpoint.path]) {
       paths[endpoint.path] = {};
     }
@@ -970,8 +1188,63 @@ const generateOpenApiSpec = (
             },
           },
         },
+        "400": {
+          description: "Bad Request",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  error: { type: "string", example: "Bad request" },
+                },
+                required: ["error"],
+                additionalProperties: false,
+              },
+            },
+          },
+        },
+        "401": {
+          description: "Unauthorized",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  error: { type: "string", example: "Unauthorized" },
+                },
+                required: ["error"],
+                additionalProperties: false,
+              },
+            },
+          },
+        },
+        "500": {
+          description: "Internal Server Error",
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  error: { type: "string", example: "Internal server error" },
+                },
+                required: ["error"],
+                additionalProperties: false,
+              },
+            },
+          },
+        },
       },
     };
+  }
+
+  // Dynamic confidence scoring: 1-3 low, 4-10 medium, 10+ high
+  let confidence: string;
+  if (totalSampleSize <= 3) {
+    confidence = "low";
+  } else if (totalSampleSize <= 10) {
+    confidence = "medium";
+  } else {
+    confidence = "high";
   }
 
   return {
@@ -981,6 +1254,14 @@ const generateOpenApiSpec = (
       version: "1.0.0",
     },
     paths,
+    "x-driftmap": {
+      createdAt: new Date().toISOString(),
+      source: "auto-discovery",
+      sampleSize: totalSampleSize,
+      confidence,
+      baseUrl,
+      baselineVersion: 1,
+    },
   };
 };
 

@@ -234,6 +234,99 @@ RESEND_API_KEY=re_...
 
 ### CLI Usage
 
+#### Local Development Commands
+
+```bash
+# Build CLI for local testing
+npm run build:cli
+```
+**Output:** Compiles TypeScript to JavaScript in `dist/` directory
+
+```bash
+# Run CLI locally with tsx (development mode)
+npm run cli:local -- check --url http://localhost:5000
+```
+**Output:**
+```
+▶ Starting scan...
+  URL:   http://localhost:5000
+  Mode:  Auto-discovery (no OpenAPI spec provided)
+
+▶ Auto-discovering API endpoints...
+✓ Created baseline spec at /home/user/.driftmap/baseline-xxx.yaml
+  ⚠  First scan - baseline confidence will be low initially
+
+Scan Summary
+  ──────────────────────────────────────────────────
+  Total Endpoints    1
+  Scanned Endpoints  1
+  Failed Endpoints   0
+  Drift Score        0/100
+                     Perfect match with baseline
+```
+
+#### Published npm Package Commands
+
+```bash
+# Install globally
+npm install -g driftmap
+```
+
+```bash
+# Basic scan with auto-discovery (default)
+driftmap check --url http://localhost:5000
+```
+**Output:** Same as local mode above
+
+```bash
+# Scan with existing OpenAPI spec
+driftmap check --spec openapi.yaml --url http://localhost:5000
+```
+**Output:** Uses provided spec instead of auto-discovery
+
+```bash
+# Scan with authentication
+driftmap check --url http://localhost:5000 --auth-type bearer --auth-token <token>
+```
+**Output:** Adds Bearer token to requests
+
+```bash
+# Scan with custom output format
+driftmap check --url http://localhost:5000 --output json
+```
+**Output:** JSON format instead of table
+
+```bash
+# Sync to cloud (requires backend credentials)
+driftmap check --url http://localhost:5000 --sync --backend https://api.driftmap.com --api-key <key>
+```
+**Output:** Uploads scan results to cloud
+
+```bash
+# Show help
+driftmap check --help
+```
+**Output:** Displays all available options
+
+#### Available Options
+
+- `--spec, -s`: Path to OpenAPI spec file
+- `--url, -u`: API base URL (default: http://localhost:4000)
+- `--auth-type`: Authentication type (bearer)
+- `--auth-token`: Authentication token
+- `--output`: Output format (table/json)
+- `--sync`: Sync results to cloud
+- `--backend`: Backend API URL for sync
+- `--api-key`: API key for cloud sync
+- `--help`: Show help message
+
+#### Exit Codes
+
+- `0`: No breaking changes detected
+- `1`: Drift detected (for CI/CD pipelines)
+
+#### Backend Integration (Optional)
+
 ```bash
 # Run backend (terminal 1)
 cd backend
@@ -242,7 +335,7 @@ npm run dev
 # Set shared backend API key in both backend + CLI shell
 export DRIFTMAP_CLI_API_KEY=change-me-strong-key
 
-# Run CLI check (terminal 2)
+# Run CLI check with backend sync (terminal 2)
 cd backend
 npm run cli:dev -- check \
   --spec ./openapi.yaml \

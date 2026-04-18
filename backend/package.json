@@ -1,7 +1,8 @@
 {
   "name": "driftmap",
-  "version": "1.0.0",
-  "main": "dist/server.js",
+  "version": "1.0.4",
+  "description": "API drift detection tool with auto-discovery and baseline generation",
+  "main": "dist/cli-local.js",
   "bin": {
     "driftmap": "dist/cli-local.js"
   },
