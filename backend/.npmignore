@@ -1,0 +1,30 @@
+# Source files (we only ship dist/)
+src/
+*.ts
+tsconfig.json
+
+# Backend-specific files
+prisma/
+.env.example
+.env
+
+# Development files
+node_modules/
+*.log
+.DS_Store
+
+# Local baselines (auto-generated)
+.driftmap/
+
+# Only include CLI-related dist files
+dist/controllers/
+dist/lib/
+dist/queues/
+dist/routes/
+dist/services/
+dist/server.js
+dist/cli.js
+
+# Keep only CLI and scanner
+dist/cli-local.js
+dist/scanner/

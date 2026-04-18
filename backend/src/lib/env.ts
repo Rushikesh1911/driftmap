@@ -98,6 +98,10 @@ export const validateEnvironment = () => {
     errors.push("JWT_SECRET must not use a default development value in production.");
   }
 
+  if (nodeEnv === "production" && !process.env.DRIFTMAP_CLI_API_KEY?.trim()) {
+    errors.push("DRIFTMAP_CLI_API_KEY is required in production for /cli routes.");
+  }
+
   const googleConfig = [
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,

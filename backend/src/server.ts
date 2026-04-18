@@ -4,9 +4,11 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { prisma } from "./lib/prisma.js";
 import { redisConnection } from "./lib/redis.js";
-import { driftScanQueue } from "./queues/driftScanQueue.js";
+import { driftScanQueue, driftScanWorker } from "./queues/driftScanQueue.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerCliRoutes } from "./routes/cli.js";
 import { registerPublicRoutes } from "./routes/public.js";
+import { registerProjectRoutes } from "./routes/project.js";
 import { validateEnvironment } from "./lib/env.js";
 
 validateEnvironment();
@@ -56,6 +58,8 @@ app.register(cors, {
 
 registerAuthRoutes(app);
 registerPublicRoutes(app);
+registerCliRoutes(app);
+registerProjectRoutes(app);
 
 app.get("/health", async () => {
   const [dbStatus, redisStatus] = await Promise.all([
@@ -110,6 +114,7 @@ const shutdown = async () => {
     prisma.$disconnect(),
     redisConnection ? redisConnection.quit() : Promise.resolve("redis-disabled"),
     driftScanQueue ? driftScanQueue.close() : Promise.resolve(),
+    driftScanWorker ? driftScanWorker.close() : Promise.resolve(),
   ]);
 };
 

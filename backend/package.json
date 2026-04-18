@@ -1,10 +1,16 @@
 {
-  "name": "backend",
+  "name": "driftmap",
   "version": "1.0.0",
   "main": "dist/server.js",
+  "bin": {
+    "driftmap": "dist/cli-local.js"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "cli": "tsx src/cli.ts",
+    "cli:local": "tsx src/cli-local.ts",
     "build": "tsc -p tsconfig.json",
+    "build:cli": "tsc src/cli-local.ts --outDir dist --target es2020 --module commonjs --moduleResolution node --esModuleInterop --ignoreConfig --ignoreDeprecations 6.0 --types node",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
@@ -12,10 +18,19 @@
     "prisma:migrate:status": "prisma migrate status",
     "prisma:studio": "prisma studio"
   },
-  "keywords": [],
+  "keywords": [
+    "api",
+    "openapi",
+    "swagger",
+    "testing",
+    "drift-detection",
+    "api-testing",
+    "contract-testing",
+    "cli"
+  ],
   "author": "",
-  "license": "ISC",
-  "description": "",
+  "license": "MIT",
+  "description": "DriftMap CLI - Detect API drift by comparing live API responses against OpenAPI specifications",
   "dependencies": {
     "@fastify/cors": "^11.2.0",
     "@prisma/client": "^5.22.0",
@@ -26,7 +41,8 @@
     "ioredis": "^5.10.1",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^8.0.4",
-    "pg": "^8.20.0"
+    "pg": "^8.20.0",
+    "yaml": "^2.8.3"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.10",

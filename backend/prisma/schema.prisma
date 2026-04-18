@@ -28,6 +28,30 @@ model User {
 
   emailVerificationTokens EmailVerificationToken[]
   resetTokens PasswordResetToken[]
+  projects Project[]
+}
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  userId      String
+  isPaid      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKey      ProjectApiKey?
+
+  @@index([userId])
+  @@unique([userId, name])
+}
+
+model ProjectApiKey {
+  id         String   @id @default(cuid())
+  key        String   @unique
+  projectId  String   @unique
+  createdAt  DateTime @default(now())
+
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }
 
 model EmailVerificationToken {
@@ -65,4 +89,89 @@ model NewsletterSubscriber {
   subscribedAt DateTime @default(now())
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+enum ScanRunStatus {
+  queued
+  running
+  completed
+  failed
+}
+
+enum DriftFindingKind {
+  undocumented_field
+  type_mismatch
+  nullability_violation
+  endpoint_unreachable
+}
+
+enum DriftSeverity {
+  info
+  warning
+  error
+  critical
+}
+
+model ScanRun {
+  id               String        @id @default(cuid())
+  status           ScanRunStatus @default(queued)
+  spec             Json
+  baseUrl          String
+  authType         String?
+  authToken        String?
+  totalEndpoints   Int           @default(0)
+  scannedEndpoints Int           @default(0)
+  failedEndpoints  Int           @default(0)
+  driftScore       Int?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  errorMessage     String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  endpointResults EndpointResult[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EndpointResult {
+  id            String   @id @default(cuid())
+  scanRunId     String
+  method        String
+  path          String
+  statusCode    Int?
+  responseBody  Json?
+  errorMessage  String?
+  attemptCount  Int      @default(0)
+  cacheHit      Boolean  @default(false)
+  driftScore    Int      @default(0)
+  findingCount  Int      @default(0)
+  checkedAt     DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  scanRun   ScanRun        @relation(fields: [scanRunId], references: [id], onDelete: Cascade)
+  findings  DriftFinding[]
+
+  @@index([scanRunId])
+  @@index([method, path])
+}
+
+model DriftFinding {
+  id               String           @id @default(cuid())
+  endpointResultId String
+  kind             DriftFindingKind
+  severity         DriftSeverity
+  fieldPath        String
+  expectedType     String?
+  actualType       String?
+  message          String
+  createdAt        DateTime         @default(now())
+
+  endpointResult EndpointResult @relation(fields: [endpointResultId], references: [id], onDelete: Cascade)
+
+  @@index([endpointResultId])
+  @@index([kind])
+  @@index([severity])
 }

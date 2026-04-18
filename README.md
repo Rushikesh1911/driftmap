@@ -235,24 +235,59 @@ RESEND_API_KEY=re_...
 ### CLI Usage
 
 ```bash
-# Install the CLI globally
-npm install -g @driftmap/cli
+# Run backend (terminal 1)
+cd backend
+npm run dev
 
-# Run a one-time drift check
-driftmap check \
+# Set shared backend API key in both backend + CLI shell
+export DRIFTMAP_CLI_API_KEY=change-me-strong-key
+
+# Run CLI check (terminal 2)
+cd backend
+npm run cli:dev -- check \
   --spec ./openapi.yaml \
   --url https://staging.yourapi.com \
-  --auth-token $YOUR_API_KEY
+  --backend http://localhost:4000 \
+  --api-key "$DRIFTMAP_CLI_API_KEY" \
+  --auth-token "$YOUR_TARGET_API_BEARER_TOKEN"
 
 # Output
-# Checking 12 endpoints...
-# ✅  GET /users/{id}          Score: 0/100  (No drift detected)
-# ⚠️  POST /orders             Score: 34/100 (2 warnings)
-# ❌  GET /orders/{id}         Score: 72/100 (1 error, 2 undocumented fields)
-# 
-# Overall Drift Score: 35/100
-# Full report: https://app.driftmap.dev/reports/abc123
+# ▶ submitting scan...
+# ✓ Scan accepted. cmo2xxxx
+# … status=completed progress=12/12
+#
+# Scan Summary
+#   Status           COMPLETED
+#   Endpoints        12/12 (failed: 1)
+#   Drift Score      42
+#
+# Severity Counts
+#   INFO  4  WARNING  3  ERROR  2  CRITICAL  1
 ```
+
+Notes:
+- If `DRIFTMAP_CLI_API_KEY` is set in your shell, `--api-key` is optional.
+- Supported spec formats: `.json`, `.yaml`, `.yml`.
+- Backend `/cli/scans*` routes are protected when `DRIFTMAP_CLI_API_KEY` is configured.
+
+### Optional Config File (`.driftmaprc`)
+
+Create a `.driftmaprc` file in your working directory:
+
+```json
+{
+  "backend": "http://localhost:4000",
+  "apiKey": "env:DRIFTMAP_CLI_API_KEY"
+}
+```
+
+Then run a shorter command:
+
+```bash
+npm run cli:dev -- check --spec ./openapi.yaml --url https://staging.yourapi.com
+```
+
+Resolution order is: CLI flags > environment variables > `.driftmaprc` > defaults.
 
 ---
 

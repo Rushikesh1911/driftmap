@@ -1,0 +1,41 @@
+openapi: 3.0.0
+info:
+  title: Auto-Discovered API
+  version: 1.0.0
+paths:
+  /:
+    get:
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /health:
+    get:
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  services:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                      redis:
+                        type: string
+                      queue:
+                        type: string
+                  timestamp:
+                    type: string
+                    format: date-time
