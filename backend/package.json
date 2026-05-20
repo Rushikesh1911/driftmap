@@ -1,7 +1,7 @@
 {
   "name": "driftmap",
   "version": "1.0.4",
-  "description": "API drift detection tool with auto-discovery and baseline generation",
+  "description": "DriftMap CLI - Detect API drift by comparing live API responses against OpenAPI specifications",
   "main": "dist/cli-local.js",
   "bin": {
     "driftmap": "dist/cli-local.js"
@@ -31,13 +31,13 @@
   ],
   "author": "",
   "license": "MIT",
-  "description": "DriftMap CLI - Detect API drift by comparing live API responses against OpenAPI specifications",
   "dependencies": {
     "@fastify/cors": "^11.2.0",
     "@prisma/client": "^5.22.0",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.73.0",
     "dotenv": "^17.4.0",
+    "driftmap": "^1.0.4",
     "fastify": "^5.8.4",
     "ioredis": "^5.10.1",
     "jsonwebtoken": "^9.0.3",
